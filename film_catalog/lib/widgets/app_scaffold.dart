@@ -22,9 +22,32 @@ class AppScaffold extends StatelessWidget {
       label: 'Режиссёры',
       path: '/directors',
     ),
+    (
+      icon: Icons.category_outlined,
+      selected: Icons.category,
+      label: 'Жанры',
+      path: '/genres',
+    ),
+    (
+      icon: Icons.business_outlined,
+      selected: Icons.business,
+      label: 'Студии',
+      path: '/studios',
+    ),
+    (
+      icon: Icons.people_outline,
+      selected: Icons.people,
+      label: 'Зрители',
+      path: '/viewers',
+    ),
   ];
 
-  int get selectedIndex => location.startsWith('/directors') ? 1 : 0;
+  int get selectedIndex {
+    final index = _destinations.indexWhere(
+      (item) => location.startsWith(item.path),
+    );
+    return index < 0 ? 0 : index;
+  }
 
   void _navigate(BuildContext context, int index) =>
       context.go(_destinations[index].path);

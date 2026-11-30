@@ -1,10 +1,35 @@
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../models/movie.dart';
 import '../models/movie_query.dart';
 import '../models/page_result.dart';
 import 'movie_repository.dart';
 
 class InMemoryMovieRepository implements MovieRepository {
-  InMemoryMovieRepository() : _movies = [...seedMovies];
+  InMemoryMovieRepository(this._prefs) : _movies = _restore(_prefs);
+
+  static const _key = 'movies_v3';
+  final SharedPreferences _prefs;
+
+  static List<Movie> _restore(SharedPreferences prefs) {
+    final raw = prefs.getString(_key);
+    if (raw == null) return [...seedMovies];
+    try {
+      final decoded = jsonDecode(raw) as List;
+      return decoded
+          .map((item) => Movie.fromJson((item as Map).cast<String, dynamic>()))
+          .toList();
+    } catch (_) {
+      return [...seedMovies];
+    }
+  }
+
+  Future<void> _persist() => _prefs.setString(
+    _key,
+    jsonEncode(_movies.map((movie) => movie.toJson()).toList()),
+  );
 
   final List<Movie> _movies;
   int _nextId = seedMovies.length + 1;
@@ -67,6 +92,17 @@ class InMemoryMovieRepository implements MovieRepository {
   }
 
   @override
+  Future<bool> isTitleUnique(String title, {int? exceptId}) async {
+    final normalized = title.trim().toLowerCase();
+    return !_movies.any(
+      (movie) =>
+          movie.id != exceptId &&
+          !movie.isDeleted &&
+          movie.title.trim().toLowerCase() == normalized,
+    );
+  }
+
+  @override
   Future<Movie> create(Movie movie) async {
     final created = Movie(
       id: _nextId++,
@@ -75,11 +111,14 @@ class InMemoryMovieRepository implements MovieRepository {
       durationMinutes: movie.durationMinutes,
       genre: movie.genre,
       studio: movie.studio,
+      studioId: movie.studioId,
+      genreIds: movie.genreIds,
       directorIds: movie.directorIds,
       rating: movie.rating,
       description: movie.description,
     );
     _movies.add(created);
+    await _persist();
     return created;
   }
 
@@ -88,6 +127,7 @@ class InMemoryMovieRepository implements MovieRepository {
     final index = _movies.indexWhere((item) => item.id == movie.id);
     if (index == -1) throw StateError('Фильм ${movie.id} не найден');
     _movies[index] = movie;
+    await _persist();
     return movie;
   }
 
@@ -96,17 +136,21 @@ class InMemoryMovieRepository implements MovieRepository {
     final index = _movies.indexWhere((item) => item.id == id);
     if (index == -1) throw StateError('Фильм $id не найден');
     _movies[index] = _movies[index].copyWith(deletedAt: DateTime.now());
+    await _persist();
   }
 
   @override
-  Future<void> hardDelete(int id) async =>
-      _movies.removeWhere((m) => m.id == id);
+  Future<void> hardDelete(int id) async {
+    _movies.removeWhere((m) => m.id == id);
+    await _persist();
+  }
 
   @override
   Future<void> restore(int id) async {
     final index = _movies.indexWhere((item) => item.id == id);
     if (index == -1) throw StateError('Фильм $id не найден');
     _movies[index] = _movies[index].copyWith(clearDeletedAt: true);
+    await _persist();
   }
 
   @override
@@ -121,6 +165,7 @@ class InMemoryMovieRepository implements MovieRepository {
         count++;
       }
     }
+    await _persist();
     return count;
   }
 }

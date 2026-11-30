@@ -78,6 +78,9 @@ class MovieListNotifier extends ChangeNotifier {
 
   Future<Movie?> findById(int id) => _repository.findById(id);
 
+  Future<bool> isTitleUnique(String title, {int? exceptId}) =>
+      _repository.isTitleUnique(title, exceptId: exceptId);
+
   Future<Movie> save(Movie movie) async {
     final saved = movie.id == 0
         ? await _repository.create(movie)

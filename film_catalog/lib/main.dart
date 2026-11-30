@@ -1,24 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/router.dart';
 import 'repositories/in_memory_director_repository.dart';
 import 'repositories/in_memory_movie_repository.dart';
 import 'repositories/director_repository.dart';
 import 'repositories/movie_repository.dart';
+import 'repositories/reference_repository.dart';
 import 'state/director_list_notifier.dart';
 import 'state/movie_list_notifier.dart';
+import 'state/reference_data_notifier.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   usePathUrlStrategy();
+  final prefs = await SharedPreferences.getInstance();
   runApp(
     MultiProvider(
       providers: [
-        Provider<MovieRepository>(create: (_) => InMemoryMovieRepository()),
+        Provider<ReferenceRepository>(
+          create: (_) => ReferenceRepository(prefs),
+        ),
+        Provider<MovieRepository>(
+          create: (_) => InMemoryMovieRepository(prefs),
+        ),
         Provider<DirectorRepository>(
-          create: (_) => InMemoryDirectorRepository(),
+          create: (_) => InMemoryDirectorRepository(prefs),
+        ),
+        ChangeNotifierProvider<ReferenceDataNotifier>(
+          create: (context) =>
+              ReferenceDataNotifier(context.read<ReferenceRepository>()),
         ),
         ChangeNotifierProvider<MovieListNotifier>(
           create: (context) =>

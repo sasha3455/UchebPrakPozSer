@@ -11,4 +11,5 @@ abstract interface class MovieRepository {
   Future<void> hardDelete(int id);
   Future<void> restore(int id);
   Future<int> deleteMany(List<int> ids);
+  Future<bool> isTitleUnique(String title, {int? exceptId});
 }

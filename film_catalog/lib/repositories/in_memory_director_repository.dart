@@ -1,10 +1,37 @@
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../models/director.dart';
 import '../models/director_query.dart';
 import '../models/page_result.dart';
 import 'director_repository.dart';
 
 class InMemoryDirectorRepository implements DirectorRepository {
-  InMemoryDirectorRepository() : _directors = [...seedDirectors];
+  InMemoryDirectorRepository(this._prefs) : _directors = _restore(_prefs);
+
+  static const _key = 'directors_v3';
+  final SharedPreferences _prefs;
+
+  static List<Director> _restore(SharedPreferences prefs) {
+    final raw = prefs.getString(_key);
+    if (raw == null) return [...seedDirectors];
+    try {
+      final decoded = jsonDecode(raw) as List;
+      return decoded
+          .map(
+            (item) => Director.fromJson((item as Map).cast<String, dynamic>()),
+          )
+          .toList();
+    } catch (_) {
+      return [...seedDirectors];
+    }
+  }
+
+  Future<void> _persist() => _prefs.setString(
+    _key,
+    jsonEncode(_directors.map((director) => director.toJson()).toList()),
+  );
 
   final List<Director> _directors;
   int _nextId = seedDirectors.length + 1;
@@ -62,6 +89,7 @@ class InMemoryDirectorRepository implements DirectorRepository {
       bio: director.bio,
     );
     _directors.add(created);
+    await _persist();
     return created;
   }
 
@@ -70,6 +98,7 @@ class InMemoryDirectorRepository implements DirectorRepository {
     final index = _directors.indexWhere((item) => item.id == director.id);
     if (index == -1) throw StateError('Режиссёр ${director.id} не найден');
     _directors[index] = director;
+    await _persist();
     return director;
   }
 
@@ -78,17 +107,21 @@ class InMemoryDirectorRepository implements DirectorRepository {
     final index = _directors.indexWhere((item) => item.id == id);
     if (index == -1) throw StateError('Режиссёр $id не найден');
     _directors[index] = _directors[index].copyWith(deletedAt: DateTime.now());
+    await _persist();
   }
 
   @override
-  Future<void> hardDelete(int id) async =>
-      _directors.removeWhere((d) => d.id == id);
+  Future<void> hardDelete(int id) async {
+    _directors.removeWhere((d) => d.id == id);
+    await _persist();
+  }
 
   @override
   Future<void> restore(int id) async {
     final index = _directors.indexWhere((item) => item.id == id);
     if (index == -1) throw StateError('Режиссёр $id не найден');
     _directors[index] = _directors[index].copyWith(clearDeletedAt: true);
+    await _persist();
   }
 
   @override
@@ -105,6 +138,7 @@ class InMemoryDirectorRepository implements DirectorRepository {
         count++;
       }
     }
+    await _persist();
     return count;
   }
 }
