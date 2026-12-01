@@ -4,8 +4,11 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'core/router.dart';
+import 'core/api_client.dart';
+import 'core/config.dart';
 import 'repositories/in_memory_director_repository.dart';
 import 'repositories/in_memory_movie_repository.dart';
+import 'repositories/api_movie_repository.dart';
 import 'repositories/director_repository.dart';
 import 'repositories/movie_repository.dart';
 import 'repositories/reference_repository.dart';
@@ -20,11 +23,14 @@ Future<void> main() async {
   runApp(
     MultiProvider(
       providers: [
+        Provider(create: (_) => buildDio()),
         Provider<ReferenceRepository>(
           create: (_) => ReferenceRepository(prefs),
         ),
         Provider<MovieRepository>(
-          create: (_) => InMemoryMovieRepository(prefs),
+          create: (context) => useApi
+              ? ApiMovieRepository(context.read())
+              : InMemoryMovieRepository(prefs),
         ),
         Provider<DirectorRepository>(
           create: (_) => InMemoryDirectorRepository(prefs),
