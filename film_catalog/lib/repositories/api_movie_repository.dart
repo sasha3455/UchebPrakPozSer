@@ -22,6 +22,7 @@ class ApiMovieRepository implements MovieRepository {
     'size': q.size,
     if (q.includeDeleted) 'includeDeleted': true,
     if (q.forceError) '__fail': 500,
+    if (q.delay > 0) '__delay': q.delay,
   };
 
   Future<Response<dynamic>> _read(
@@ -57,7 +58,7 @@ class ApiMovieRepository implements MovieRepository {
           total: data['total'] is num ? (data['total'] as num).toInt() : 0,
         );
       } on NetworkException {
-        if (attempt == 2) rethrow;
+        if (cancel.isCancelled || attempt == 2) rethrow;
         await Future<void>.delayed(Duration(milliseconds: 250 * (attempt + 1)));
       }
     }
@@ -66,7 +67,7 @@ class ApiMovieRepository implements MovieRepository {
 
   @override
   Future<Movie?> findById(int id) async {
-    final response = await guard(() => _dio.get('/movies/$id'));
+    final response = await guardRead(() => _dio.get('/movies/$id'));
     return Movie.fromJson((response.data as Map).cast<String, dynamic>());
   }
 
@@ -113,7 +114,7 @@ class ApiMovieRepository implements MovieRepository {
 
   @override
   Future<bool> isTitleUnique(String title, {int? exceptId}) async {
-    final response = await guard(
+    final response = await guardRead(
       () => _dio.get(
         '/movies/unique',
         queryParameters: _uniqueQuery(title, exceptId),

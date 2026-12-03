@@ -1,19 +1,102 @@
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:dio/dio.dart';
 
 import '../models/reference_entities.dart';
+import '../core/api_exceptions.dart';
 
 class ReferenceRepository {
-  ReferenceRepository(this._prefs)
-    : genres = _restore(_prefs, 'genres_v1', seedGenres, Genre.fromJson),
-      studios = _restore(_prefs, 'studios_v1', seedStudios, Studio.fromJson),
-      viewers = _restore(_prefs, 'viewers_v1', seedViewers, Viewer.fromJson);
+  ReferenceRepository(this._prefs, {Dio? dio})
+    : _dio = dio,
+      genres = dio == null
+          ? _restore(_prefs, 'genres_v1', seedGenres, Genre.fromJson)
+          : [],
+      studios = dio == null
+          ? _restore(_prefs, 'studios_v1', seedStudios, Studio.fromJson)
+          : [],
+      viewers = dio == null
+          ? _restore(_prefs, 'viewers_v1', seedViewers, Viewer.fromJson)
+          : [];
 
   final SharedPreferences _prefs;
+  final Dio? _dio;
+  bool get isApi => _dio != null;
   final List<Genre> genres;
   final List<Studio> studios;
   final List<Viewer> viewers;
+
+  Future<void> load() async {
+    if (_dio == null) return;
+    Future<List<T>> read<T>(
+      String path,
+      T Function(Map<String, dynamic>) decode,
+    ) async {
+      final response = await guardRead(
+        () => _dio.get(path, queryParameters: {'includeDeleted': true}),
+      );
+      return (response.data as List)
+          .map((item) => decode((item as Map).cast<String, dynamic>()))
+          .toList();
+    }
+
+    final results = await Future.wait<dynamic>([
+      read('/genres', Genre.fromJson),
+      read('/studios', Studio.fromJson),
+      read('/viewers', Viewer.fromJson),
+    ]);
+    genres
+      ..clear()
+      ..addAll(results[0] as List<Genre>);
+    studios
+      ..clear()
+      ..addAll(results[1] as List<Studio>);
+    viewers
+      ..clear()
+      ..addAll(results[2] as List<Viewer>);
+  }
+
+  Future<T> saveEntity<T>(
+    String type,
+    T value,
+    int id,
+    Map<String, dynamic> Function(T) encode,
+    T Function(Map<String, dynamic>) decode,
+  ) async {
+    if (_dio == null) {
+      await persist();
+      return value;
+    }
+    final response = await guard(
+      () => id == 0
+          ? _dio.post('/$type', data: encode(value))
+          : _dio.put('/$type/$id', data: encode(value)),
+    );
+    return decode((response.data as Map).cast<String, dynamic>());
+  }
+
+  Future<void> deleteEntity(String type, int id, {bool hard = false}) async {
+    if (_dio == null) return;
+    await guard(
+      () => _dio.delete(
+        '/$type/$id',
+        queryParameters: hard ? {'hard': true} : null,
+      ),
+    );
+  }
+
+  Future<void> restoreEntity(String type, int id) async {
+    if (_dio == null) return;
+    await guard(() => _dio.post('/$type/$id/restore'));
+  }
+
+  Future<int> deleteMany(String type, List<int> ids) async {
+    if (_dio == null) return 0;
+    final response = await guard(
+      () => _dio.post('/$type/bulk-delete', data: {'ids': ids}),
+    );
+    return ((response.data as Map)['deleted'] as num).toInt();
+  }
 
   static List<T> _restore<T>(
     SharedPreferences prefs,

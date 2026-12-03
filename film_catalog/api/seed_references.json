@@ -1,0 +1,300 @@
+{
+  "directors": [
+    {
+      "id": 1,
+      "name": "Дэвид Финчер",
+      "country": "США",
+      "birthYear": 1962,
+      "bio": "Режиссёр визуально точных психологических триллеров.",
+      "deletedAt": null
+    },
+    {
+      "id": 2,
+      "name": "Квентин Тарантино",
+      "country": "США",
+      "birthYear": 1963,
+      "bio": "Автор постмодернистского кино и виртуозных диалогов.",
+      "deletedAt": null
+    },
+    {
+      "id": 3,
+      "name": "Стивен Содерберг",
+      "country": "США",
+      "birthYear": 1963,
+      "bio": "Режиссёр криминальных историй и экспериментального кино.",
+      "deletedAt": null
+    },
+    {
+      "id": 4,
+      "name": "Вольфганг Петерсен",
+      "country": "Германия",
+      "birthYear": 1941,
+      "bio": "Мастер масштабных исторических и приключенческих фильмов.",
+      "deletedAt": null
+    },
+    {
+      "id": 5,
+      "name": "Гай Ричи",
+      "country": "Великобритания",
+      "birthYear": 1968,
+      "bio": "Создатель энергичных криминальных комедий.",
+      "deletedAt": null
+    },
+    {
+      "id": 6,
+      "name": "Беннетт Миллер",
+      "country": "США",
+      "birthYear": 1966,
+      "bio": "Режиссёр спортивных и биографических драм.",
+      "deletedAt": null
+    },
+    {
+      "id": 7,
+      "name": "Алехандро Гонсалес Иньярриту",
+      "country": "Мексика",
+      "birthYear": 1963,
+      "bio": "Автор эмоциональных историй о случайностях и взаимосвязях.",
+      "deletedAt": null
+    },
+    {
+      "id": 8,
+      "name": "Джоэл Коэн",
+      "country": "США",
+      "birthYear": 1954,
+      "bio": "Половина знаменитого дуэта братьев Коэн.",
+      "deletedAt": null
+    },
+    {
+      "id": 9,
+      "name": "Эндрю Доминик",
+      "country": "Новая Зеландия",
+      "birthYear": 1967,
+      "bio": "Режиссёр медитативных криминальных драм.",
+      "deletedAt": null
+    },
+    {
+      "id": 10,
+      "name": "Джеймс Грэй",
+      "country": "США",
+      "birthYear": 1969,
+      "bio": "Автор атмосферных семейных и космических драм.",
+      "deletedAt": null
+    },
+    {
+      "id": 11,
+      "name": "Марк Форстер",
+      "country": "Германия",
+      "birthYear": 1969,
+      "bio": "Режиссёр драм и масштабных жанровых проектов.",
+      "deletedAt": null
+    },
+    {
+      "id": 12,
+      "name": "Дэвид Эйр",
+      "country": "США",
+      "birthYear": 1968,
+      "bio": "Специалист по суровым историям о войне и полиции.",
+      "deletedAt": null
+    },
+    {
+      "id": 13,
+      "name": "Мартин Брест",
+      "country": "США",
+      "birthYear": 1951,
+      "bio": "Режиссёр драматических историй о человеческих отношениях.",
+      "deletedAt": null
+    },
+    {
+      "id": 14,
+      "name": "Эдвард Цвик",
+      "country": "США",
+      "birthYear": 1952,
+      "bio": "Постановщик эпических исторических драм.",
+      "deletedAt": null
+    },
+    {
+      "id": 15,
+      "name": "Терренс Малик",
+      "country": "США",
+      "birthYear": 1943,
+      "bio": "Поэтичный режиссёр философского авторского кино.",
+      "deletedAt": null
+    },
+    {
+      "id": 16,
+      "name": "Джордж Клуни",
+      "country": "США",
+      "birthYear": 1961,
+      "bio": "Актёр и режиссёр интеллектуальных драм и сатир.",
+      "deletedAt": null
+    },
+    {
+      "id": 17,
+      "name": "Ридли Скотт",
+      "country": "Великобритания",
+      "birthYear": 1937,
+      "bio": "Легендарный режиссёр исторического и фантастического кино.",
+      "deletedAt": null
+    },
+    {
+      "id": 18,
+      "name": "Терри Гиллиам",
+      "country": "Великобритания",
+      "birthYear": 1940,
+      "bio": "Создатель сюрреалистических фантастических миров.",
+      "deletedAt": null
+    },
+    {
+      "id": 19,
+      "name": "Гор Вербински",
+      "country": "США",
+      "birthYear": 1964,
+      "bio": "Режиссёр приключенческих фильмов и чёрных комедий.",
+      "deletedAt": null
+    },
+    {
+      "id": 20,
+      "name": "Тони Скотт",
+      "country": "Великобритания",
+      "birthYear": 1944,
+      "bio": "Мастер напряжённых шпионских триллеров.",
+      "deletedAt": null
+    },
+    {
+      "id": 21,
+      "name": "Эндрю Доминик",
+      "country": "Новая Зеландия",
+      "birthYear": 1967,
+      "bio": "Режиссёр неонуарных криминальных историй.",
+      "deletedAt": null
+    },
+    {
+      "id": 22,
+      "name": "Адам Нэй",
+      "country": "США",
+      "birthYear": 1971,
+      "bio": "Режиссёр лёгких приключенческих комедий.",
+      "deletedAt": null
+    }
+  ],
+  "genres": [
+    {
+      "id": 1,
+      "name": "Драма",
+      "description": "Истории о человеческих отношениях",
+      "deletedAt": null
+    },
+    {
+      "id": 2,
+      "name": "Триллер",
+      "description": "Напряжённые и загадочные истории",
+      "deletedAt": null
+    },
+    {
+      "id": 3,
+      "name": "Криминал",
+      "description": "Истории преступлений и расследований",
+      "deletedAt": null
+    },
+    {
+      "id": 4,
+      "name": "Комедия",
+      "description": "Фильмы для хорошего настроения",
+      "deletedAt": null
+    },
+    {
+      "id": 5,
+      "name": "Фантастика",
+      "description": "Научные и космические миры",
+      "deletedAt": null
+    },
+    {
+      "id": 6,
+      "name": "Боевик",
+      "description": "Динамичные приключения",
+      "deletedAt": null
+    },
+    {
+      "id": 7,
+      "name": "Исторический",
+      "description": "События прошлого",
+      "deletedAt": null
+    },
+    {
+      "id": 8,
+      "name": "Фэнтези",
+      "description": "Волшебные миры",
+      "deletedAt": null
+    }
+  ],
+  "studios": [
+    {
+      "id": 1,
+      "name": "20th Century Fox",
+      "country": "США",
+      "website": "https://www.20thcenturystudios.com",
+      "deletedAt": null
+    },
+    {
+      "id": 2,
+      "name": "Warner Bros.",
+      "country": "США",
+      "website": "https://www.warnerbros.com",
+      "deletedAt": null
+    },
+    {
+      "id": 3,
+      "name": "Universal Pictures",
+      "country": "США",
+      "website": "https://www.universalpictures.com",
+      "deletedAt": null
+    },
+    {
+      "id": 4,
+      "name": "Columbia Pictures",
+      "country": "США",
+      "website": "https://www.sonypictures.com",
+      "deletedAt": null
+    },
+    {
+      "id": 5,
+      "name": "Paramount Pictures",
+      "country": "США",
+      "website": "https://www.paramount.com",
+      "deletedAt": null
+    },
+    {
+      "id": 6,
+      "name": "Sony Pictures",
+      "country": "США",
+      "website": "https://www.sonypictures.com",
+      "deletedAt": null
+    }
+  ],
+  "viewers": [
+    {
+      "id": 1,
+      "name": "Иван Петров",
+      "email": "ivan@example.com",
+      "phone": "+7 900 111-22-33",
+      "card": {
+        "number": "FC-1001",
+        "issuedAt": "2025-01-10T00:00:00.000",
+        "expiresAt": "2027-01-10T00:00:00.000"
+      },
+      "deletedAt": null
+    },
+    {
+      "id": 2,
+      "name": "Анна Смирнова",
+      "email": "anna@example.com",
+      "phone": "+7 900 444-55-66",
+      "card": {
+        "number": "FC-1002",
+        "issuedAt": "2025-02-05T00:00:00.000",
+        "expiresAt": "2027-02-05T00:00:00.000"
+      },
+      "deletedAt": null
+    }
+  ]
+}

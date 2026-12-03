@@ -82,3 +82,15 @@ Future<T> guard<T>(Future<T> Function() action) async {
     throw mapDioError(error);
   }
 }
+
+Future<T> guardRead<T>(Future<T> Function() action) async {
+  for (var attempt = 0; attempt < 3; attempt++) {
+    try {
+      return await guard(action);
+    } on NetworkException {
+      if (attempt == 2) rethrow;
+      await Future<void>.delayed(Duration(milliseconds: 250 * (attempt + 1)));
+    }
+  }
+  throw const NetworkException();
+}

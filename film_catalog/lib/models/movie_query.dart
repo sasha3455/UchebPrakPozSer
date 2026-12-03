@@ -11,6 +11,7 @@ class MovieQuery {
     this.size = 10,
     this.includeDeleted = false,
     this.forceError = false,
+    this.delay = 0,
   });
 
   final String search;
@@ -24,6 +25,7 @@ class MovieQuery {
   final int size;
   final bool includeDeleted;
   final bool forceError;
+  final int delay;
 
   MovieQuery copyWith({
     String? search,
@@ -37,6 +39,7 @@ class MovieQuery {
     int? size,
     bool? includeDeleted,
     bool? forceError,
+    int? delay,
     bool resetPage = true,
   }) {
     return MovieQuery(
@@ -51,6 +54,7 @@ class MovieQuery {
       size: size ?? this.size,
       includeDeleted: includeDeleted ?? this.includeDeleted,
       forceError: forceError ?? this.forceError,
+      delay: delay ?? this.delay,
     );
   }
 
@@ -70,6 +74,7 @@ class MovieQuery {
     if (size != 10) parameters['size'] = '$size';
     if (includeDeleted) parameters['deleted'] = 'true';
     if (forceError) parameters['error'] = 'true';
+    if (delay > 0) parameters['delay'] = '$delay';
     return parameters;
   }
 
@@ -90,6 +95,7 @@ class MovieQuery {
           : 10,
       includeDeleted: uri.queryParameters['deleted'] == 'true',
       forceError: uri.queryParameters['error'] == 'true',
+      delay: parseInt(uri.queryParameters['delay']) ?? 0,
     );
   }
 
@@ -106,7 +112,8 @@ class MovieQuery {
       page == other.page &&
       size == other.size &&
       includeDeleted == other.includeDeleted &&
-      forceError == other.forceError;
+      forceError == other.forceError &&
+      delay == other.delay;
 
   @override
   int get hashCode => Object.hash(
@@ -121,6 +128,7 @@ class MovieQuery {
     size,
     includeDeleted,
     forceError,
+    delay,
   );
 
   static const _unset = Object();

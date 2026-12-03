@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../core/breakpoints.dart';
+import '../core/api_exceptions.dart';
 import '../models/director.dart';
 import '../models/director_query.dart';
 import '../state/load_status.dart';
@@ -127,12 +128,20 @@ class _DirectorListScreenState extends State<DirectorListScreen> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    if (hard) {
-      await notifier.hardDelete(director.id);
-    } else if (director.isDeleted) {
-      await notifier.restore(director.id);
-    } else {
-      await notifier.softDelete(director.id);
+    try {
+      if (hard) {
+        await notifier.hardDelete(director.id);
+      } else if (director.isDeleted) {
+        await notifier.restore(director.id);
+      } else {
+        await notifier.softDelete(director.id);
+      }
+    } on ApiException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.message)));
+      }
     }
   }
 
@@ -156,7 +165,17 @@ class _DirectorListScreenState extends State<DirectorListScreen> {
         ],
       ),
     );
-    if (confirmed == true) await notifier.deleteSelected();
+    if (confirmed == true) {
+      try {
+        await notifier.deleteSelected();
+      } on ApiException catch (error) {
+        if (mounted) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(error.message)));
+        }
+      }
+    }
   }
 
   @override

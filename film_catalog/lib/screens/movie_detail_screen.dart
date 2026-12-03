@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../core/validators.dart';
+import '../core/api_exceptions.dart';
 import '../models/movie.dart';
 import '../state/director_list_notifier.dart';
 import '../state/movie_list_notifier.dart';
@@ -25,9 +26,10 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
   final _description = TextEditingController();
   Movie? _movie;
   bool _loading = true;
+  String? _loadError;
   bool _saving = false;
   bool _dirty = false;
-  String? _titleServerError;
+  Map<String, String> _serverErrors = {};
   String _fallbackStudio = movieStudios.first;
   Set<int> _genreIds = {};
   Set<int> _directorIds = {};
@@ -40,9 +42,29 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
   }
 
   Future<void> _load() async {
-    final movie = widget.id == 0
-        ? null
-        : await context.read<MovieListNotifier>().findById(widget.id);
+    Movie? movie;
+    final refs = context.read<ReferenceDataNotifier>();
+    final directors = context.read<DirectorListNotifier>();
+    final movies = context.read<MovieListNotifier>();
+    try {
+      await refs.load();
+      if (refs.error != null) throw NetworkException(refs.error!);
+      await directors.loadOptions();
+      if (directors.optionsError != null) {
+        throw NetworkException(directors.optionsError!);
+      }
+      if (widget.id != 0) {
+        movie = await movies.findById(widget.id);
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _loadError = '$error';
+        });
+      }
+      return;
+    }
     if (!mounted) return;
     _movie = movie;
     if (movie != null) {
@@ -64,6 +86,8 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
   }
 
   Future<void> _save() async {
+    if (_saving) return;
+    _serverErrors = {};
     if (!_formKey.currentState!.validate()) return;
     final refs = context.read<ReferenceDataNotifier>();
     final studios = refs.studios.where((item) => !item.isDeleted).toList();
@@ -71,15 +95,6 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
         studios.where((item) => item.id == _studioId).firstOrNull ??
         (studios.isNotEmpty ? studios.first : null);
     final title = _title.text.trim();
-    final movieNotifier = context.read<MovieListNotifier>();
-    if (!await movieNotifier.isTitleUnique(title, exceptId: _movie?.id)) {
-      if (!mounted) return;
-      setState(
-        () => _titleServerError = 'Фильм с таким названием уже существует',
-      );
-      _formKey.currentState!.validate();
-      return;
-    }
     setState(() => _saving = true);
     final movie = Movie(
       id: _movie?.id ?? 0,
@@ -95,8 +110,21 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
       description: _description.text.trim(),
       deletedAt: _movie?.deletedAt,
     );
-    await movieNotifier.save(movie);
-    if (mounted) context.go('/movies');
+    try {
+      await context.read<MovieListNotifier>().save(movie);
+      if (mounted) context.go('/movies');
+    } on ValidationException catch (error) {
+      if (!mounted) return;
+      setState(() => _serverErrors = error.errors);
+      _formKey.currentState!.validate();
+    } on ApiException catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(error.message)));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
   }
 
   String _genreName(ReferenceDataNotifier refs) {
@@ -137,8 +165,33 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
     if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
+    if (_loadError != null) {
+      return Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(_loadError!),
+              FilledButton(
+                onPressed: () {
+                  setState(() {
+                    _loading = true;
+                    _loadError = null;
+                  });
+                  _load();
+                },
+                child: const Text('Повторить'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
     final refs = context.watch<ReferenceDataNotifier>();
-    final directors = context.watch<DirectorListNotifier>().result.items;
+    final directorState = context.watch<DirectorListNotifier>();
+    final directors = directorState.options.isNotEmpty
+        ? directorState.options
+        : directorState.result.items;
     final studios = refs.studios.where((item) => !item.isDeleted).toList();
     final genres = refs.genres.where((item) => !item.isDeleted).toList();
     final studioId =
@@ -166,6 +219,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                 key: _formKey,
                 autovalidateMode: AutovalidateMode.onUserInteraction,
                 onChanged: () {
+                  if (_serverErrors.isNotEmpty) _serverErrors = {};
                   if (!_dirty) setState(() => _dirty = true);
                 },
                 child: Column(
@@ -177,7 +231,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                       controller: _title,
                       decoration: const InputDecoration(labelText: 'Название'),
                       validator: (value) =>
-                          _titleServerError ??
+                          _serverErrors['title'] ??
                           V.combine([
                             V.required('Введите название'),
                             V.length(min: 2, max: 200),
@@ -199,7 +253,9 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                               decoration: const InputDecoration(
                                 labelText: 'Год',
                               ),
-                              validator: V.integer(min: 1880, max: 2100),
+                              validator: (value) =>
+                                  _serverErrors['year'] ??
+                                  V.integer(min: 1880, max: 2100)(value),
                             ),
                           ),
                           SizedBox(
@@ -212,7 +268,9 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                               decoration: const InputDecoration(
                                 labelText: 'Длительность, мин.',
                               ),
-                              validator: V.positiveInteger(),
+                              validator: (value) =>
+                                  _serverErrors['durationMinutes'] ??
+                                  V.positiveInteger()(value),
                             ),
                           ),
                           SizedBox(
@@ -228,7 +286,9 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                               decoration: const InputDecoration(
                                 labelText: 'Рейтинг',
                               ),
-                              validator: V.decimal(min: 0, max: 10),
+                              validator: (value) =>
+                                  _serverErrors['rating'] ??
+                                  V.decimal(min: 0, max: 10)(value),
                             ),
                           ),
                         ],
@@ -248,7 +308,8 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                           .toList(),
                       onChanged: (value) => setState(() => _studioId = value),
                       validator: (value) =>
-                          value == null ? 'Выберите студию' : null,
+                          _serverErrors['studioId'] ??
+                          (value == null ? 'Выберите студию' : null),
                     ),
                     const SizedBox(height: 12),
                     _chipField<List<int>>(
@@ -275,10 +336,12 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                       minLines: 3,
                       maxLines: 6,
                       decoration: const InputDecoration(labelText: 'Описание'),
-                      validator: V.combine([
-                        V.required('Добавьте описание'),
-                        V.length(min: 10, max: 1000),
-                      ]),
+                      validator: (value) =>
+                          _serverErrors['description'] ??
+                          V.combine([
+                            V.required('Добавьте описание'),
+                            V.length(min: 10, max: 1000),
+                          ])(value),
                     ),
                     const SizedBox(height: 24),
                     FilledButton.icon(

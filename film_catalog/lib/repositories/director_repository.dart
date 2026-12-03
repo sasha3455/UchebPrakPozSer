@@ -4,6 +4,7 @@ import '../models/page_result.dart';
 
 abstract interface class DirectorRepository {
   Future<PageResult<Director>> find(DirectorQuery query);
+  Future<List<Director>> options();
   Future<Director?> findById(int id);
   Future<Director> create(Director director);
   Future<Director> update(Director director);

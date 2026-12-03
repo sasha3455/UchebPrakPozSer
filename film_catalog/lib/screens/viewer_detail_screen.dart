@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../core/validators.dart';
+import '../core/api_exceptions.dart';
 import '../models/reference_entities.dart';
 import '../state/reference_data_notifier.dart';
 
@@ -23,7 +24,10 @@ class _ViewerDetailScreenState extends State<ViewerDetailScreen> {
   final _expires = TextEditingController();
   Viewer? _viewer;
   bool _loading = true;
+  String? _loadError;
   bool _dirty = false;
+  bool _saving = false;
+  Map<String, String> _serverErrors = {};
 
   @override
   void initState() {
@@ -31,12 +35,18 @@ class _ViewerDetailScreenState extends State<ViewerDetailScreen> {
     _load();
   }
 
-  void _load() {
-    _viewer = context
-        .read<ReferenceDataNotifier>()
-        .viewers
-        .where((item) => item.id == widget.id)
-        .firstOrNull;
+  Future<void> _load() async {
+    final refs = context.read<ReferenceDataNotifier>();
+    await refs.load();
+    if (!mounted) return;
+    if (refs.error != null) {
+      setState(() {
+        _loading = false;
+        _loadError = refs.error;
+      });
+      return;
+    }
+    _viewer = refs.viewers.where((item) => item.id == widget.id).firstOrNull;
     final value = _viewer;
     if (value != null) {
       _name.text = value.name;
@@ -49,41 +59,80 @@ class _ViewerDetailScreenState extends State<ViewerDetailScreen> {
       _issued.text = '2026-01-01';
       _expires.text = '2028-01-01';
     }
-    _loading = false;
+    setState(() => _loading = false);
   }
 
   String _date(DateTime date) => date.toIso8601String().substring(0, 10);
 
   Future<void> _save() async {
+    if (_saving) return;
+    _serverErrors = {};
     if (!_key.currentState!.validate()) return;
+    setState(() => _saving = true);
     final notifier = context.read<ReferenceDataNotifier>();
-    final error = await notifier.saveViewer(
-      Viewer(
-        id: _viewer?.id ?? 0,
-        name: _name.text.trim(),
-        email: _email.text.trim(),
-        phone: _phone.text.trim(),
-        card: ViewerCard(
-          number: _card.text.trim(),
-          issuedAt: DateTime.parse(_issued.text),
-          expiresAt: DateTime.parse(_expires.text),
+    try {
+      final error = await notifier.saveViewer(
+        Viewer(
+          id: _viewer?.id ?? 0,
+          name: _name.text.trim(),
+          email: _email.text.trim(),
+          phone: _phone.text.trim(),
+          card: ViewerCard(
+            number: _card.text.trim(),
+            issuedAt: DateTime.parse(_issued.text),
+            expiresAt: DateTime.parse(_expires.text),
+          ),
+          deletedAt: _viewer?.deletedAt,
         ),
-        deletedAt: _viewer?.deletedAt,
-      ),
-    );
-    if (error != null && mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(error)));
-      return;
+      );
+      if (error != null && mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error)));
+        return;
+      }
+      if (mounted) context.go('/viewers');
+    } on ValidationException catch (error) {
+      if (!mounted) return;
+      setState(() => _serverErrors = error.errors);
+      _key.currentState!.validate();
+    } on ApiException catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(error.message)));
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
     }
-    if (mounted) context.go('/viewers');
   }
 
   @override
   Widget build(BuildContext context) {
     if (_loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    if (_loadError != null) {
+      return Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(_loadError!),
+              FilledButton(
+                onPressed: () {
+                  setState(() {
+                    _loading = true;
+                    _loadError = null;
+                  });
+                  _load();
+                },
+                child: const Text('Повторить'),
+              ),
+            ],
+          ),
+        ),
+      );
     }
     return PopScope(
       canPop: !_dirty,
@@ -120,7 +169,8 @@ class _ViewerDetailScreenState extends State<ViewerDetailScreen> {
                     TextFormField(
                       controller: _email,
                       decoration: const InputDecoration(labelText: 'Email'),
-                      validator: V.email(),
+                      validator: (value) =>
+                          _serverErrors['email'] ?? V.email()(value),
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
@@ -142,10 +192,11 @@ class _ViewerDetailScreenState extends State<ViewerDetailScreen> {
                       decoration: const InputDecoration(
                         labelText: 'Номер билета',
                       ),
-                      validator: V.combine([
-                        V.required(),
-                        V.length(min: 3, max: 30),
-                      ]),
+                      validator: (value) =>
+                          _serverErrors['card'] ??
+                          V.combine([V.required(), V.length(min: 3, max: 30)])(
+                            value,
+                          ),
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
@@ -165,9 +216,9 @@ class _ViewerDetailScreenState extends State<ViewerDetailScreen> {
                     ),
                     const SizedBox(height: 24),
                     FilledButton.icon(
-                      onPressed: _save,
+                      onPressed: _saving ? null : _save,
                       icon: const Icon(Icons.save),
-                      label: const Text('Сохранить'),
+                      label: Text(_saving ? 'Сохранение…' : 'Сохранить'),
                     ),
                   ],
                 ),

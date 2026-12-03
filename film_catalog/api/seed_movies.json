@@ -1,0 +1,482 @@
+[
+  {
+    "id": 1,
+    "title": "Fight Club",
+    "year": 1999,
+    "durationMinutes": 139,
+    "genre": "Драма",
+    "studio": "20th Century Fox",
+    "studioId": null,
+    "genreIds": [],
+    "directorIds": [
+      1
+    ],
+    "rating": 8.8,
+    "description": "Культовая история о кризисе личности, свободе и правилах общества.",
+    "deletedAt": null
+  },
+  {
+    "id": 2,
+    "title": "Se7en",
+    "year": 1995,
+    "durationMinutes": 127,
+    "genre": "Триллер",
+    "studio": "New Line Cinema",
+    "studioId": null,
+    "genreIds": [],
+    "directorIds": [
+      1
+    ],
+    "rating": 8.6,
+    "description": "Мрачное расследование преступлений, построенных вокруг семи смертных грехов.",
+    "deletedAt": null
+  },
+  {
+    "id": 3,
+    "title": "Once Upon a Time in Hollywood",
+    "year": 2019,
+    "durationMinutes": 161,
+    "genre": "Драма",
+    "studio": "Columbia Pictures",
+    "studioId": null,
+    "genreIds": [],
+    "directorIds": [
+      2
+    ],
+    "rating": 7.6,
+    "description": "Голливудское лето 1969 года, дружба актёра и каскадёра.",
+    "deletedAt": null
+  },
+  {
+    "id": 4,
+    "title": "Inglourious Basterds",
+    "year": 2009,
+    "durationMinutes": 153,
+    "genre": "Военный",
+    "studio": "Universal Pictures",
+    "studioId": null,
+    "genreIds": [],
+    "directorIds": [
+      2
+    ],
+    "rating": 8.4,
+    "description": "Альтернативная история Второй мировой войны от Квентина Тарантино.",
+    "deletedAt": null
+  },
+  {
+    "id": 5,
+    "title": "Ocean's Eleven",
+    "year": 2001,
+    "durationMinutes": 116,
+    "genre": "Криминал",
+    "studio": "Warner Bros.",
+    "studioId": null,
+    "genreIds": [],
+    "directorIds": [
+      3
+    ],
+    "rating": 7.7,
+    "description": "Элегантное ограбление казино командой Дэнни Оушена.",
+    "deletedAt": null
+  },
+  {
+    "id": 6,
+    "title": "Ocean's Twelve",
+    "year": 2004,
+    "durationMinutes": 125,
+    "genre": "Криминал",
+    "studio": "Warner Bros.",
+    "studioId": null,
+    "genreIds": [],
+    "directorIds": [
+      3
+    ],
+    "rating": 6.5,
+    "description": "Команда возвращается в Европу ради нового сложного плана.",
+    "deletedAt": null
+  },
+  {
+    "id": 7,
+    "title": "Ocean's Thirteen",
+    "year": 2007,
+    "durationMinutes": 122,
+    "genre": "Криминал",
+    "studio": "Warner Bros.",
+    "studioId": null,
+    "genreIds": [],
+    "directorIds": [
+      3
+    ],
+    "rating": 6.9,
+    "description": "Друзья объединяются, чтобы восстановить справедливость в Лас-Вегасе.",
+    "deletedAt": null
+  },
+  {
+    "id": 8,
+    "title": "Troy",
+    "year": 2004,
+    "durationMinutes": 163,
+    "genre": "Исторический",
+    "studio": "Warner Bros.",
+    "studioId": null,
+    "genreIds": [],
+    "directorIds": [
+      4
+    ],
+    "rating": 7.3,
+    "description": "Эпическая экранизация легенды о Троянской войне.",
+    "deletedAt": null
+  },
+  {
+    "id": 9,
+    "title": "Snatch",
+    "year": 2000,
+    "durationMinutes": 104,
+    "genre": "Комедия",
+    "studio": "Columbia Pictures",
+    "studioId": null,
+    "genreIds": [],
+    "directorIds": [
+      5
+    ],
+    "rating": 8.2,
+    "description": "Азартная криминальная комедия Гая Ричи с легендарным цыганом Микки.",
+    "deletedAt": null
+  },
+  {
+    "id": 10,
+    "title": "The Curious Case of Benjamin Button",
+    "year": 2008,
+    "durationMinutes": 166,
+    "genre": "Фэнтези",
+    "studio": "Paramount Pictures",
+    "studioId": null,
+    "genreIds": [],
+    "directorIds": [
+      1
+    ],
+    "rating": 7.8,
+    "description": "Необычная жизнь человека, который родился стариком и молодел.",
+    "deletedAt": null
+  },
+  {
+    "id": 11,
+    "title": "Moneyball",
+    "year": 2011,
+    "durationMinutes": 133,
+    "genre": "Спорт",
+    "studio": "Sony Pictures",
+    "studioId": null,
+    "genreIds": [],
+    "directorIds": [
+      6
+    ],
+    "rating": 7.6,
+    "description": "История менеджера бейсбольной команды и силы аналитики.",
+    "deletedAt": null
+  },
+  {
+    "id": 12,
+    "title": "Babel",
+    "year": 2006,
+    "durationMinutes": 143,
+    "genre": "Драма",
+    "studio": "Paramount Pictures",
+    "studioId": null,
+    "genreIds": [],
+    "directorIds": [
+      7
+    ],
+    "rating": 7.4,
+    "description": "Переплетающиеся истории людей из разных стран и культур.",
+    "deletedAt": null
+  },
+  {
+    "id": 13,
+    "title": "Burn After Reading",
+    "year": 2008,
+    "durationMinutes": 96,
+    "genre": "Комедия",
+    "studio": "Focus Features",
+    "studioId": null,
+    "genreIds": [],
+    "directorIds": [
+      8
+    ],
+    "rating": 7.0,
+    "description": "Чёрная комедия братьев Коэн о случайно найденном диске.",
+    "deletedAt": null
+  },
+  {
+    "id": 14,
+    "title": "The Assassination of Jesse James",
+    "year": 2007,
+    "durationMinutes": 160,
+    "genre": "Вестерн",
+    "studio": "Warner Bros.",
+    "studioId": null,
+    "genreIds": [],
+    "directorIds": [
+      9
+    ],
+    "rating": 7.5,
+    "description": "Медитативный вестерн о славе, зависти и предательстве.",
+    "deletedAt": null
+  },
+  {
+    "id": 15,
+    "title": "Ad Astra",
+    "year": 2019,
+    "durationMinutes": 123,
+    "genre": "Фантастика",
+    "studio": "20th Century Fox",
+    "studioId": null,
+    "genreIds": [],
+    "directorIds": [
+      10
+    ],
+    "rating": 6.5,
+    "description": "Космическое путешествие к границам Солнечной системы.",
+    "deletedAt": null
+  },
+  {
+    "id": 16,
+    "title": "Bullet Train",
+    "year": 2022,
+    "durationMinutes": 126,
+    "genre": "Боевик",
+    "studio": "Sony Pictures",
+    "studioId": null,
+    "genreIds": [],
+    "directorIds": [
+      5
+    ],
+    "rating": 7.3,
+    "description": "Несколько наёмников сталкиваются в скоростном поезде.",
+    "deletedAt": null
+  },
+  {
+    "id": 17,
+    "title": "World War Z",
+    "year": 2013,
+    "durationMinutes": 116,
+    "genre": "Боевик",
+    "studio": "Paramount Pictures",
+    "studioId": null,
+    "genreIds": [],
+    "directorIds": [
+      11
+    ],
+    "rating": 7.0,
+    "description": "Бывший сотрудник ООН пытается остановить глобальную пандемию.",
+    "deletedAt": null
+  },
+  {
+    "id": 18,
+    "title": "Fury",
+    "year": 2014,
+    "durationMinutes": 134,
+    "genre": "Военный",
+    "studio": "Sony Pictures",
+    "studioId": null,
+    "genreIds": [],
+    "directorIds": [
+      12
+    ],
+    "rating": 7.6,
+    "description": "Экипаж танка ведёт последний бой в конце войны.",
+    "deletedAt": null
+  },
+  {
+    "id": 19,
+    "title": "Meet Joe Black",
+    "year": 1998,
+    "durationMinutes": 178,
+    "genre": "Мелодрама",
+    "studio": "Universal Pictures",
+    "studioId": null,
+    "genreIds": [],
+    "directorIds": [
+      13
+    ],
+    "rating": 7.2,
+    "description": "Таинственный гость предлагает магнату необычную сделку.",
+    "deletedAt": null
+  },
+  {
+    "id": 20,
+    "title": "Legends of the Fall",
+    "year": 1994,
+    "durationMinutes": 133,
+    "genre": "Драма",
+    "studio": "TriStar Pictures",
+    "studioId": null,
+    "genreIds": [],
+    "directorIds": [
+      14
+    ],
+    "rating": 7.5,
+    "description": "Семья Ладлоу и история любви на фоне больших перемен.",
+    "deletedAt": null
+  },
+  {
+    "id": 21,
+    "title": "The Big Short",
+    "year": 2015,
+    "durationMinutes": 130,
+    "genre": "Драма",
+    "studio": "Paramount Pictures",
+    "studioId": null,
+    "genreIds": [],
+    "directorIds": [
+      6
+    ],
+    "rating": 7.8,
+    "description": "Несколько инвесторов предсказывают финансовый кризис 2008 года.",
+    "deletedAt": null
+  },
+  {
+    "id": 22,
+    "title": "The Tree of Life",
+    "year": 2011,
+    "durationMinutes": 139,
+    "genre": "Драма",
+    "studio": "Fox Searchlight",
+    "studioId": null,
+    "genreIds": [],
+    "directorIds": [
+      15
+    ],
+    "rating": 6.8,
+    "description": "Поэтическое размышление о семье, памяти и мироздании.",
+    "deletedAt": null
+  },
+  {
+    "id": 23,
+    "title": "Confessions of a Dangerous Mind",
+    "year": 2002,
+    "durationMinutes": 113,
+    "genre": "Комедия",
+    "studio": "Miramax",
+    "studioId": null,
+    "genreIds": [],
+    "directorIds": [
+      16
+    ],
+    "rating": 7.0,
+    "description": "Телеведущий оказывается втянут в тайную жизнь.",
+    "deletedAt": null
+  },
+  {
+    "id": 24,
+    "title": "Thelma & Louise",
+    "year": 1991,
+    "durationMinutes": 130,
+    "genre": "Драма",
+    "studio": "Metro-Goldwyn-Mayer",
+    "studioId": null,
+    "genreIds": [],
+    "directorIds": [
+      17
+    ],
+    "rating": 7.5,
+    "description": "Культовая дорожная история о свободе и дружбе.",
+    "deletedAt": null
+  },
+  {
+    "id": 25,
+    "title": "12 Monkeys",
+    "year": 1995,
+    "durationMinutes": 129,
+    "genre": "Фантастика",
+    "studio": "Universal Pictures",
+    "studioId": null,
+    "genreIds": [],
+    "directorIds": [
+      18
+    ],
+    "rating": 8.0,
+    "description": "Путешественник во времени пытается предотвратить катастрофу.",
+    "deletedAt": null
+  },
+  {
+    "id": 26,
+    "title": "The Mexican",
+    "year": 2001,
+    "durationMinutes": 123,
+    "genre": "Комедия",
+    "studio": "DreamWorks",
+    "studioId": null,
+    "genreIds": [],
+    "directorIds": [
+      19
+    ],
+    "rating": 6.1,
+    "description": "Криминальная романтическая история о легендарном пистолете.",
+    "deletedAt": null
+  },
+  {
+    "id": 27,
+    "title": "Spy Game",
+    "year": 2001,
+    "durationMinutes": 126,
+    "genre": "Триллер",
+    "studio": "Universal Pictures",
+    "studioId": null,
+    "genreIds": [],
+    "directorIds": [
+      20
+    ],
+    "rating": 7.1,
+    "description": "Опытный разведчик спасает ученика из тюрьмы.",
+    "deletedAt": null
+  },
+  {
+    "id": 28,
+    "title": "The Counselor",
+    "year": 2013,
+    "durationMinutes": 117,
+    "genre": "Триллер",
+    "studio": "20th Century Fox",
+    "studioId": null,
+    "genreIds": [],
+    "directorIds": [
+      9
+    ],
+    "rating": 5.3,
+    "description": "Юрист оказывается втянут в опасную сделку с наркотиками.",
+    "deletedAt": null
+  },
+  {
+    "id": 29,
+    "title": "Killing Them Softly",
+    "year": 2012,
+    "durationMinutes": 97,
+    "genre": "Криминал",
+    "studio": "The Weinstein Company",
+    "studioId": null,
+    "genreIds": [],
+    "directorIds": [
+      21
+    ],
+    "rating": 6.2,
+    "description": "Криминальная история о последствиях неудачного ограбления.",
+    "deletedAt": null
+  },
+  {
+    "id": 30,
+    "title": "The Lost City",
+    "year": 2022,
+    "durationMinutes": 112,
+    "genre": "Приключения",
+    "studio": "Paramount Pictures",
+    "studioId": null,
+    "genreIds": [],
+    "directorIds": [
+      22
+    ],
+    "rating": 6.1,
+    "description": "Писательница и модель оказываются в настоящих джунглях.",
+    "deletedAt": null
+  }
+]

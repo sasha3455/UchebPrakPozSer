@@ -7,6 +7,7 @@ import 'core/router.dart';
 import 'core/api_client.dart';
 import 'core/config.dart';
 import 'repositories/in_memory_director_repository.dart';
+import 'repositories/api_director_repository.dart';
 import 'repositories/in_memory_movie_repository.dart';
 import 'repositories/api_movie_repository.dart';
 import 'repositories/director_repository.dart';
@@ -25,7 +26,8 @@ Future<void> main() async {
       providers: [
         Provider(create: (_) => buildDio()),
         Provider<ReferenceRepository>(
-          create: (_) => ReferenceRepository(prefs),
+          create: (context) =>
+              ReferenceRepository(prefs, dio: useApi ? context.read() : null),
         ),
         Provider<MovieRepository>(
           create: (context) => useApi
@@ -33,11 +35,14 @@ Future<void> main() async {
               : InMemoryMovieRepository(prefs),
         ),
         Provider<DirectorRepository>(
-          create: (_) => InMemoryDirectorRepository(prefs),
+          create: (context) => useApi
+              ? ApiDirectorRepository(context.read())
+              : InMemoryDirectorRepository(prefs),
         ),
         ChangeNotifierProvider<ReferenceDataNotifier>(
           create: (context) =>
-              ReferenceDataNotifier(context.read<ReferenceRepository>()),
+              ReferenceDataNotifier(context.read<ReferenceRepository>())
+                ..load(),
         ),
         ChangeNotifierProvider<MovieListNotifier>(
           create: (context) =>
@@ -45,7 +50,8 @@ Future<void> main() async {
         ),
         ChangeNotifierProvider<DirectorListNotifier>(
           create: (context) =>
-              DirectorListNotifier(context.read<DirectorRepository>())..load(),
+              DirectorListNotifier(context.read<DirectorRepository>())
+                ..initialize(),
         ),
       ],
       child: const FilmCatalogApp(),

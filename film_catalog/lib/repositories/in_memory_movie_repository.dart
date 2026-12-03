@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/movie.dart';
 import '../models/movie_query.dart';
 import '../models/page_result.dart';
+import '../core/api_exceptions.dart';
 import 'movie_repository.dart';
 
 class InMemoryMovieRepository implements MovieRepository {
@@ -104,6 +105,11 @@ class InMemoryMovieRepository implements MovieRepository {
 
   @override
   Future<Movie> create(Movie movie) async {
+    if (!await isTitleUnique(movie.title)) {
+      throw const ValidationException('Ошибка валидации', {
+        'title': 'Фильм с таким названием уже существует.',
+      });
+    }
     final created = Movie(
       id: _nextId++,
       title: movie.title,
@@ -124,6 +130,11 @@ class InMemoryMovieRepository implements MovieRepository {
 
   @override
   Future<Movie> update(Movie movie) async {
+    if (!await isTitleUnique(movie.title, exceptId: movie.id)) {
+      throw const ValidationException('Ошибка валидации', {
+        'title': 'Фильм с таким названием уже существует.',
+      });
+    }
     final index = _movies.indexWhere((item) => item.id == movie.id);
     if (index == -1) throw StateError('Фильм ${movie.id} не найден');
     _movies[index] = movie;

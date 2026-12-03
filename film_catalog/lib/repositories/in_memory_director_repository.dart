@@ -37,6 +37,10 @@ class InMemoryDirectorRepository implements DirectorRepository {
   int _nextId = seedDirectors.length + 1;
 
   @override
+  Future<List<Director>> options() async =>
+      _directors.where((item) => !item.isDeleted).toList();
+
+  @override
   Future<PageResult<Director>> find(DirectorQuery q) async {
     await Future<void>.delayed(const Duration(milliseconds: 220));
     var rows = _directors

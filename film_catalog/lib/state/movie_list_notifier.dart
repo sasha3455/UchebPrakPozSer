@@ -16,6 +16,7 @@ class MovieListNotifier extends ChangeNotifier {
   String? _error;
   final Set<int> _selected = {};
   bool _disposed = false;
+  int _loadVersion = 0;
 
   MovieQuery get query => _query;
   PageResult<Movie> get result => _result;
@@ -25,13 +26,17 @@ class MovieListNotifier extends ChangeNotifier {
   bool get hasSelection => _selected.isNotEmpty;
 
   Future<void> load() async {
+    final version = ++_loadVersion;
     _status = LoadStatus.loading;
     _error = null;
     _safeNotify();
     try {
-      _result = await _repository.find(_query);
+      final result = await _repository.find(_query);
+      if (version != _loadVersion) return;
+      _result = result;
       _status = LoadStatus.success;
     } catch (e) {
+      if (version != _loadVersion) return;
       _error = 'Не удалось загрузить фильмы: $e';
       _status = LoadStatus.error;
     }
