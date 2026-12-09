@@ -3,8 +3,9 @@ import 'package:flutter/foundation.dart';
 
 import 'api_exceptions.dart';
 import 'config.dart';
+import '../state/auth_notifier.dart';
 
-Dio buildDio() {
+Dio buildDio({AuthNotifier? auth}) {
   final dio = Dio(
     BaseOptions(
       baseUrl: apiBaseUrl,
@@ -17,6 +18,9 @@ Dio buildDio() {
   dio.interceptors.add(
     InterceptorsWrapper(
       onRequest: (options, handler) {
+        if (auth?.accessToken != null) {
+          options.headers['Authorization'] = 'Bearer ${auth!.accessToken}';
+        }
         if (kDebugMode) debugPrint('[API] ${options.method} ${options.uri}');
         handler.next(options);
       },
@@ -41,9 +45,28 @@ Dio buildDio() {
           handler.next(response);
         }
       },
-      onError: (error, handler) {
+      onError: (error, handler) async {
         if (kDebugMode) {
           debugPrint('[API] error ${error.requestOptions.uri}: ${error.type}');
+        }
+        if (auth != null &&
+            error.response?.statusCode == 401 &&
+            !error.requestOptions.path.contains('/auth/') &&
+            error.requestOptions.extra['retried'] != true) {
+          final token = await auth.refreshTokens();
+          if (token != null) {
+            final options = error.requestOptions;
+            options.headers['Authorization'] = 'Bearer $token';
+            options.extra['retried'] = true;
+            try {
+              final response = await dio.fetch<dynamic>(options);
+              handler.resolve(response);
+              return;
+            } on DioException catch (retryError) {
+              handler.next(retryError);
+              return;
+            }
+          }
         }
         handler.next(error);
       },

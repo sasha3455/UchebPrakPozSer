@@ -45,3 +45,5 @@ app.*.map.json
 /android/app/release
 api/movies.json
 api/references.json
+api/auth.json
+api/auth-secret

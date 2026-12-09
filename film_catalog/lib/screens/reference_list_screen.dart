@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../core/validators.dart';
 import '../core/api_exceptions.dart';
+import '../state/auth_notifier.dart';
 import '../models/reference_entities.dart';
 import '../state/movie_list_notifier.dart';
 import '../state/reference_data_notifier.dart';
@@ -52,11 +53,14 @@ class _ReferenceListScreenState extends State<ReferenceListScreen> {
       appBar: AppBar(
         title: Text(title),
         actions: [
-          IconButton(
-            tooltip: _showDeleted ? 'Скрыть удалённые' : 'Показать удалённые',
-            onPressed: () => setState(() => _showDeleted = !_showDeleted),
-            icon: Icon(_showDeleted ? Icons.visibility_off : Icons.visibility),
-          ),
+          if (context.watch<AuthNotifier>().canPurge)
+            IconButton(
+              tooltip: _showDeleted ? 'Скрыть удалённые' : 'Показать удалённые',
+              onPressed: () => setState(() => _showDeleted = !_showDeleted),
+              icon: Icon(
+                _showDeleted ? Icons.visibility_off : Icons.visibility,
+              ),
+            ),
           IconButton(
             tooltip: 'Добавить',
             onPressed: () => _openEditor(context),
@@ -153,58 +157,60 @@ class _ReferenceListScreenState extends State<ReferenceListScreen> {
             onPressed: edit,
             icon: const Icon(Icons.edit),
           ),
-          IconButton(
-            tooltip: deleted ? 'Восстановить' : 'Удалить',
-            onPressed: () async {
-              try {
-                if (deleted) {
-                  await context.read<ReferenceDataNotifier>().restore(
+          if (!deleted || context.watch<AuthNotifier>().canPurge)
+            IconButton(
+              tooltip: deleted ? 'Восстановить' : 'Удалить',
+              onPressed: () async {
+                try {
+                  if (deleted) {
+                    await context.read<ReferenceDataNotifier>().restore(
+                      widget.type,
+                      id,
+                    );
+                  } else {
+                    await delete();
+                  }
+                } on ApiException catch (error) {
+                  if (context.mounted) _showError(context, error.message);
+                }
+              },
+              icon: Icon(deleted ? Icons.restore : Icons.delete_outline),
+            ),
+          if (context.watch<AuthNotifier>().canPurge)
+            IconButton(
+              tooltip: 'Удалить навсегда',
+              onPressed: () async {
+                final confirmed = await showDialog<bool>(
+                  context: context,
+                  builder: (dialogContext) => AlertDialog(
+                    title: const Text('Удалить запись навсегда?'),
+                    content: Text(
+                      '«$title» будет удалена без возможности восстановления.',
+                    ),
+                    actions: [
+                      TextButton(
+                        onPressed: () => Navigator.pop(dialogContext, false),
+                        child: const Text('Отмена'),
+                      ),
+                      FilledButton(
+                        onPressed: () => Navigator.pop(dialogContext, true),
+                        child: const Text('Удалить'),
+                      ),
+                    ],
+                  ),
+                );
+                if (confirmed != true || !context.mounted) return;
+                try {
+                  await context.read<ReferenceDataNotifier>().hardDelete(
                     widget.type,
                     id,
                   );
-                } else {
-                  await delete();
+                } on ApiException catch (error) {
+                  if (context.mounted) _showError(context, error.message);
                 }
-              } on ApiException catch (error) {
-                if (context.mounted) _showError(context, error.message);
-              }
-            },
-            icon: Icon(deleted ? Icons.restore : Icons.delete_outline),
-          ),
-          IconButton(
-            tooltip: 'Удалить навсегда',
-            onPressed: () async {
-              final confirmed = await showDialog<bool>(
-                context: context,
-                builder: (dialogContext) => AlertDialog(
-                  title: const Text('Удалить запись навсегда?'),
-                  content: Text(
-                    '«$title» будет удалена без возможности восстановления.',
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(dialogContext, false),
-                      child: const Text('Отмена'),
-                    ),
-                    FilledButton(
-                      onPressed: () => Navigator.pop(dialogContext, true),
-                      child: const Text('Удалить'),
-                    ),
-                  ],
-                ),
-              );
-              if (confirmed != true || !context.mounted) return;
-              try {
-                await context.read<ReferenceDataNotifier>().hardDelete(
-                  widget.type,
-                  id,
-                );
-              } on ApiException catch (error) {
-                if (context.mounted) _showError(context, error.message);
-              }
-            },
-            icon: const Icon(Icons.delete_forever),
-          ),
+              },
+              icon: const Icon(Icons.delete_forever),
+            ),
         ],
       ),
     ),

@@ -5,10 +5,13 @@ import 'package:dio/dio.dart';
 
 import '../models/reference_entities.dart';
 import '../core/api_exceptions.dart';
+import '../state/auth_notifier.dart';
+import '../models/app_user.dart';
 
 class ReferenceRepository {
-  ReferenceRepository(this._prefs, {Dio? dio})
+  ReferenceRepository(this._prefs, {Dio? dio, AuthNotifier? auth})
     : _dio = dio,
+      _auth = auth,
       genres = dio == null
           ? _restore(_prefs, 'genres_v1', seedGenres, Genre.fromJson)
           : [],
@@ -21,6 +24,7 @@ class ReferenceRepository {
 
   final SharedPreferences _prefs;
   final Dio? _dio;
+  final AuthNotifier? _auth;
   bool get isApi => _dio != null;
   final List<Genre> genres;
   final List<Studio> studios;
@@ -33,7 +37,12 @@ class ReferenceRepository {
       T Function(Map<String, dynamic>) decode,
     ) async {
       final response = await guardRead(
-        () => _dio.get(path, queryParameters: {'includeDeleted': true}),
+        () => _dio.get(
+          path,
+          queryParameters: _auth?.user?.role == Role.admin
+              ? {'includeDeleted': true}
+              : null,
+        ),
       );
       return (response.data as List)
           .map((item) => decode((item as Map).cast<String, dynamic>()))
@@ -43,7 +52,7 @@ class ReferenceRepository {
     final results = await Future.wait<dynamic>([
       read('/genres', Genre.fromJson),
       read('/studios', Studio.fromJson),
-      read('/viewers', Viewer.fromJson),
+      if (_auth?.user?.role != Role.reader) read('/viewers', Viewer.fromJson),
     ]);
     genres
       ..clear()
@@ -51,9 +60,8 @@ class ReferenceRepository {
     studios
       ..clear()
       ..addAll(results[1] as List<Studio>);
-    viewers
-      ..clear()
-      ..addAll(results[2] as List<Viewer>);
+    viewers.clear();
+    if (results.length > 2) viewers.addAll(results[2] as List<Viewer>);
   }
 
   Future<T> saveEntity<T>(

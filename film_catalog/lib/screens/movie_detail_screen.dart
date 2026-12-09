@@ -8,6 +8,7 @@ import '../models/movie.dart';
 import '../state/director_list_notifier.dart';
 import '../state/movie_list_notifier.dart';
 import '../state/reference_data_notifier.dart';
+import '../state/auth_notifier.dart';
 import 'movie_list_screen.dart';
 
 class MovieDetailScreen extends StatefulWidget {
@@ -187,6 +188,23 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
         ),
       );
     }
+    final auth = context.watch<AuthNotifier>();
+    if (!auth.canManageCatalog && _movie != null) {
+      final movie = _movie!;
+      return Scaffold(
+        appBar: AppBar(title: Text(movie.title)),
+        body: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            Text(movie.title, style: Theme.of(context).textTheme.headlineSmall),
+            Text('${movie.year} · ${movie.genre} · ${movie.studio}'),
+            Text('Рейтинг: ${movie.rating} · ${movie.durationMinutes} мин.'),
+            const SizedBox(height: 16),
+            Text(movie.description),
+          ],
+        ),
+      );
+    }
     final refs = context.watch<ReferenceDataNotifier>();
     final directorState = context.watch<DirectorListNotifier>();
     final directors = directorState.options.isNotEmpty
@@ -354,7 +372,7 @@ class _MovieDetailScreenState extends State<MovieDetailScreen> {
                           : const Icon(Icons.save),
                       label: Text(_saving ? 'Сохранение…' : 'Сохранить'),
                     ),
-                    if (_movie != null) ...[
+                    if (_movie != null && auth.canPurge) ...[
                       const SizedBox(height: 10),
                       OutlinedButton.icon(
                         onPressed: _hardDelete,

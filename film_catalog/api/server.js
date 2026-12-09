@@ -2,6 +2,7 @@
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
+const { createAuth } = require('./auth');
 
 function cliValue(name) {
   const index = process.argv.indexOf(name);
@@ -24,7 +25,7 @@ function send(res, status, data) {
     'Content-Type': 'application/json; charset=utf-8',
     'Access-Control-Allow-Origin': allowedOrigin,
     'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
   });
   res.end(JSON.stringify(data));
 }
@@ -111,6 +112,9 @@ async function handleReference(req, res, url, type, parts) {
   const id = Number(parts[2]);
   const index = rows.findIndex((item) => item.id === id);
   if (!Number.isInteger(id) || index < 0) return send(res, 404, { message: 'Запись не найдена.' });
+  if (req.method === 'GET' && rows[index].deletedAt && auth.current(req)?.user.role !== 'admin') {
+    return send(res, 404, { message: 'Запись не найдена.' });
+  }
   if (parts[3] === 'restore' && req.method === 'POST') {
     rows[index].deletedAt = null;
     saveReferences();
@@ -149,6 +153,8 @@ async function body(req) {
   return raw ? JSON.parse(raw) : {};
 }
 
+const auth = createAuth(storageDir, send, body);
+
 function validate(movie) {
   const errors = {};
   if (!String(movie.title || '').trim()) errors.title = 'Введите название фильма.';
@@ -179,6 +185,15 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const parts = url.pathname.split('/').filter(Boolean);
   if (url.pathname === '/api/__health') return send(res, 200, { status: 'ok' });
+  if (parts[0] === 'api' && parts[1] === 'auth') {
+    try { return await auth.handle(req, res, url); }
+    catch (error) { return send(res, 500, { message: error.message }); }
+  }
+  if (parts[0] === 'api') {
+    try {
+      if (await auth.handleProtected(req, res, url, movies, references)) return;
+    } catch (error) { return send(res, 500, { message: error.message }); }
+  }
   if (parts[0] === 'api' && Object.hasOwn(references, parts[1])) {
     try { return await handleReference(req, res, url, parts[1], parts); }
     catch (error) { return send(res, error instanceof SyntaxError ? 400 : 500, { message: error.message }); }
@@ -251,6 +266,9 @@ const server = http.createServer(async (req, res) => {
     const id = Number(parts[2]);
     const index = movies.findIndex((item) => item.id === id);
     if (!Number.isInteger(id) || index < 0) return send(res, 404, { message: 'Фильм не найден.' });
+    if (req.method === 'GET' && movies[index].deletedAt && auth.current(req)?.user.role !== 'admin') {
+      return send(res, 404, { message: 'Фильм не найден.' });
+    }
     if (parts[3] === 'restore' && req.method === 'POST') {
       movies[index] = { ...movies[index], deletedAt: null };
       save();

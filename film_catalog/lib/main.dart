@@ -6,6 +6,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'core/router.dart';
 import 'core/api_client.dart';
 import 'core/config.dart';
+import 'repositories/auth_api.dart';
+import 'state/auth_notifier.dart';
+import 'widgets/inactivity_watcher.dart';
 import 'repositories/in_memory_director_repository.dart';
 import 'repositories/api_director_repository.dart';
 import 'repositories/in_memory_movie_repository.dart';
@@ -21,13 +24,20 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   usePathUrlStrategy();
   final prefs = await SharedPreferences.getInstance();
+  final auth = AuthNotifier(prefs, AuthApi(apiBaseUrl));
+  if (useApi) await auth.restore();
+  final dio = buildDio(auth: useApi ? auth : null);
   runApp(
     MultiProvider(
       providers: [
-        Provider(create: (_) => buildDio()),
+        ChangeNotifierProvider.value(value: auth),
+        Provider.value(value: dio),
         Provider<ReferenceRepository>(
-          create: (context) =>
-              ReferenceRepository(prefs, dio: useApi ? context.read() : null),
+          create: (context) => ReferenceRepository(
+            prefs,
+            dio: useApi ? context.read() : null,
+            auth: useApi ? auth : null,
+          ),
         ),
         Provider<MovieRepository>(
           create: (context) => useApi
@@ -67,13 +77,15 @@ class FilmCatalogApp extends StatefulWidget {
 }
 
 class _FilmCatalogAppState extends State<FilmCatalogApp> {
-  late final router = createRouter();
+  late final router = createRouter(context.read<AuthNotifier>());
 
   @override
   Widget build(BuildContext context) => MaterialApp.router(
     title: 'Каталог культовых фильмов',
     debugShowCheckedModeBanner: false,
     routerConfig: router,
+    builder: (context, child) =>
+        InactivityWatcher(auth: context.read<AuthNotifier>(), child: child!),
     theme: ThemeData(
       colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
       useMaterial3: true,

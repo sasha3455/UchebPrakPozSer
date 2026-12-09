@@ -63,6 +63,12 @@ ApiException mapHttpError(int status, dynamic body) {
 
 ApiException mapDioError(DioException error) {
   if (error.error is ApiException) return error.error as ApiException;
+  if (error.response != null) {
+    return mapHttpError(
+      error.response!.statusCode ?? 500,
+      error.response!.data,
+    );
+  }
   return switch (error.type) {
     DioExceptionType.connectionTimeout ||
     DioExceptionType.sendTimeout ||

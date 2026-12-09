@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../core/breakpoints.dart';
+import '../state/auth_notifier.dart';
 import '../core/api_exceptions.dart';
 import '../models/director.dart';
 import '../models/director_query.dart';
@@ -183,11 +184,12 @@ class _DirectorListScreenState extends State<DirectorListScreen> {
     appBar: AppBar(
       title: const Text('Режиссёры'),
       actions: [
-        IconButton(
-          tooltip: 'Добавить режиссёра',
-          onPressed: () => context.go('/directors/0'),
-          icon: const Icon(Icons.add),
-        ),
+        if (context.watch<AuthNotifier>().canManageCatalog)
+          IconButton(
+            tooltip: 'Добавить режиссёра',
+            onPressed: () => context.go('/directors/0'),
+            icon: const Icon(Icons.add),
+          ),
       ],
     ),
     body: Consumer<DirectorListNotifier>(
@@ -275,16 +277,18 @@ class _DirectorListScreenState extends State<DirectorListScreen> {
                     onPressed: () => _go(const DirectorQuery()),
                     child: const Text('Сбросить'),
                   ),
-                  FilterChip(
-                    label: const Text('Показать удалённых'),
-                    selected: notifier.query.includeDeleted,
-                    onSelected: (value) =>
-                        _go(notifier.query.copyWith(includeDeleted: value)),
-                  ),
+                  if (context.watch<AuthNotifier>().canPurge)
+                    FilterChip(
+                      label: const Text('Показать удалённых'),
+                      selected: notifier.query.includeDeleted,
+                      onSelected: (value) =>
+                          _go(notifier.query.copyWith(includeDeleted: value)),
+                    ),
                 ],
               ),
             ],
-            if (notifier.hasSelection) ...[
+            if (notifier.hasSelection &&
+                context.watch<AuthNotifier>().canManageCatalog) ...[
               const SizedBox(height: 10),
               Row(
                 children: [
@@ -326,7 +330,9 @@ class _DirectorListScreenState extends State<DirectorListScreen> {
                 items: notifier.result.items,
                 idOf: (director) => director.id,
                 selected: notifier.selected,
-                onToggleSelect: notifier.toggleSelection,
+                onToggleSelect: context.watch<AuthNotifier>().canManageCatalog
+                    ? notifier.toggleSelection
+                    : null,
                 sortField: notifier.query.sortField,
                 sortAscending: notifier.query.sortAscending,
                 onSort: _sort,
@@ -357,13 +363,18 @@ class _DirectorListScreenState extends State<DirectorListScreen> {
                     onPressed: () => context.go('/directors/${director.id}'),
                     icon: const Icon(Icons.open_in_new),
                   ),
-                  IconButton(
-                    tooltip: director.isDeleted ? 'Восстановить' : 'Скрыть',
-                    onPressed: () => _confirmDelete(director),
-                    icon: Icon(
-                      director.isDeleted ? Icons.restore : Icons.delete_outline,
+                  if (director.isDeleted
+                      ? context.watch<AuthNotifier>().canPurge
+                      : context.watch<AuthNotifier>().canManageCatalog)
+                    IconButton(
+                      tooltip: director.isDeleted ? 'Восстановить' : 'Скрыть',
+                      onPressed: () => _confirmDelete(director),
+                      icon: Icon(
+                        director.isDeleted
+                            ? Icons.restore
+                            : Icons.delete_outline,
+                      ),
                     ),
-                  ),
                 ],
               ),
       );

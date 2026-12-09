@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../core/breakpoints.dart';
+import '../state/auth_notifier.dart';
 import '../models/movie.dart';
 import '../models/movie_query.dart';
 import '../state/load_status.dart';
@@ -210,11 +211,12 @@ class _MovieListScreenState extends State<MovieListScreen> {
           onPressed: () => context.go('/'),
           icon: const Icon(Icons.info_outline),
         ),
-        IconButton(
-          tooltip: 'Добавить фильм',
-          onPressed: () => context.go('/movies/0'),
-          icon: const Icon(Icons.add),
-        ),
+        if (context.watch<AuthNotifier>().canManageCatalog)
+          IconButton(
+            tooltip: 'Добавить фильм',
+            onPressed: () => context.go('/movies/0'),
+            icon: const Icon(Icons.add),
+          ),
       ],
     ),
     body: Consumer<MovieListNotifier>(
@@ -342,16 +344,18 @@ class _MovieListScreenState extends State<MovieListScreen> {
                   child: const Text('Применить'),
                 ),
                 TextButton(onPressed: _reset, child: const Text('Сбросить')),
-                FilterChip(
-                  label: const Text('Показать удалённые'),
-                  selected: notifier.query.includeDeleted,
-                  onSelected: (value) =>
-                      _go(notifier.query.copyWith(includeDeleted: value)),
-                ),
+                if (context.watch<AuthNotifier>().canPurge)
+                  FilterChip(
+                    label: const Text('Показать удалённые'),
+                    selected: notifier.query.includeDeleted,
+                    onSelected: (value) =>
+                        _go(notifier.query.copyWith(includeDeleted: value)),
+                  ),
               ],
             ),
           ],
-          if (notifier.hasSelection) ...[
+          if (notifier.hasSelection &&
+              context.watch<AuthNotifier>().canManageCatalog) ...[
             const SizedBox(height: 10),
             Row(
               children: [
@@ -395,7 +399,9 @@ class _MovieListScreenState extends State<MovieListScreen> {
                 items: notifier.result.items,
                 idOf: (movie) => movie.id,
                 selected: notifier.selected,
-                onToggleSelect: notifier.toggleSelection,
+                onToggleSelect: context.watch<AuthNotifier>().canManageCatalog
+                    ? notifier.toggleSelection
+                    : null,
                 sortField: notifier.query.sortField,
                 sortAscending: notifier.query.sortAscending,
                 onSort: _sort,
@@ -440,11 +446,14 @@ class _MovieListScreenState extends State<MovieListScreen> {
       onPressed: () => context.go('/movies/${movie.id}'),
       icon: const Icon(Icons.open_in_new),
     ),
-    IconButton(
-      tooltip: movie.isDeleted ? 'Восстановить' : 'Скрыть',
-      onPressed: () => _confirmDelete(movie),
-      icon: Icon(movie.isDeleted ? Icons.restore : Icons.delete_outline),
-    ),
+    if (movie.isDeleted
+        ? context.watch<AuthNotifier>().canPurge
+        : context.watch<AuthNotifier>().canManageCatalog)
+      IconButton(
+        tooltip: movie.isDeleted ? 'Восстановить' : 'Скрыть',
+        onPressed: () => _confirmDelete(movie),
+        icon: Icon(movie.isDeleted ? Icons.restore : Icons.delete_outline),
+      ),
   ];
 
   Widget _buildMovieCard(BuildContext context, Movie movie) => Card(
@@ -455,13 +464,15 @@ class _MovieListScreenState extends State<MovieListScreen> {
         children: [
           Row(
             children: [
-              Checkbox(
-                value: context.read<MovieListNotifier>().selected.contains(
-                  movie.id,
+              if (context.watch<AuthNotifier>().canManageCatalog)
+                Checkbox(
+                  value: context.read<MovieListNotifier>().selected.contains(
+                    movie.id,
+                  ),
+                  onChanged: (_) => context
+                      .read<MovieListNotifier>()
+                      .toggleSelection(movie.id),
                 ),
-                onChanged: (_) =>
-                    context.read<MovieListNotifier>().toggleSelection(movie.id),
-              ),
               Expanded(
                 child: Text(
                   movie.title,
@@ -492,16 +503,19 @@ class _MovieListScreenState extends State<MovieListScreen> {
           ),
           const SizedBox(height: 8),
           Text(movie.description, maxLines: 2, overflow: TextOverflow.ellipsis),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: () => _confirmDelete(movie),
-              icon: Icon(
-                movie.isDeleted ? Icons.restore : Icons.delete_outline,
+          if (movie.isDeleted
+              ? context.watch<AuthNotifier>().canPurge
+              : context.watch<AuthNotifier>().canManageCatalog)
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: () => _confirmDelete(movie),
+                icon: Icon(
+                  movie.isDeleted ? Icons.restore : Icons.delete_outline,
+                ),
+                label: Text(movie.isDeleted ? 'Восстановить' : 'Скрыть'),
               ),
-              label: Text(movie.isDeleted ? 'Восстановить' : 'Скрыть'),
             ),
-          ),
         ],
       ),
     ),

@@ -6,6 +6,7 @@ import '../core/validators.dart';
 import '../core/api_exceptions.dart';
 import '../models/director.dart';
 import '../state/director_list_notifier.dart';
+import '../state/auth_notifier.dart';
 
 class DirectorDetailScreen extends StatefulWidget {
   const DirectorDetailScreen({required this.id, super.key});
@@ -156,6 +157,25 @@ class _DirectorDetailScreenState extends State<DirectorDetailScreen> {
         ),
       );
     }
+    final auth = context.watch<AuthNotifier>();
+    if (!auth.canManageCatalog && _director != null) {
+      final director = _director!;
+      return Scaffold(
+        appBar: AppBar(title: Text(director.name)),
+        body: ListView(
+          padding: const EdgeInsets.all(24),
+          children: [
+            Text(
+              director.name,
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+            Text('${director.country} · ${director.birthYear}'),
+            const SizedBox(height: 16),
+            Text(director.bio),
+          ],
+        ),
+      );
+    }
     return PopScope(
       canPop: !_dirty,
       onPopInvokedWithResult: (didPop, result) {
@@ -232,7 +252,7 @@ class _DirectorDetailScreenState extends State<DirectorDetailScreen> {
                       icon: const Icon(Icons.save),
                       label: Text(_saving ? 'Сохранение…' : 'Сохранить'),
                     ),
-                    if (_director != null) ...[
+                    if (_director != null && auth.canPurge) ...[
                       const SizedBox(height: 10),
                       OutlinedButton.icon(
                         onPressed: _hardDelete,
