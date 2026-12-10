@@ -8,7 +8,7 @@ const { spawn } = require('node:child_process');
 test('roles, refresh rotation and server denial', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'film-auth-'));
   const port = 18100 + Math.floor(Math.random() * 1000);
-  const child = spawn(process.execPath, ['api/server.js', '--port', String(port), '--ttl', '1'], {
+  const child = spawn(process.execPath, ['api/server.js', '--port', String(port), '--ttl', '5'], {
     cwd: path.join(__dirname, '..'), env: { ...process.env, API_DATA_DIR: dir },
     stdio: 'ignore',
   });
@@ -51,7 +51,7 @@ test('roles, refresh rotation and server denial', async () => {
     assert.equal((await call('GET', '/loans', undefined, reader.accessToken)).data.length, 1);
     assert.equal((await call('POST', `/loans/${loan.data.id}/close`, {}, reader.accessToken)).status, 403);
     assert.equal((await call('POST', `/loans/${loan.data.id}/renew`, {}, reader.accessToken)).status, 200);
-    await new Promise((resolve) => setTimeout(resolve, 1100));
+    await new Promise((resolve) => setTimeout(resolve, 5100));
     assert.equal((await call('GET', '/movies', undefined, reader.accessToken)).status, 401);
     const renewed = await call('POST', '/auth/refresh', { refreshToken: reader.refreshToken });
     assert.equal(renewed.status, 200);
