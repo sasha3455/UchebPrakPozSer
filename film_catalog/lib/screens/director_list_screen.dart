@@ -290,7 +290,9 @@ class _DirectorListScreenState extends State<DirectorListScreen> {
             if (notifier.hasSelection &&
                 context.watch<AuthNotifier>().canManageCatalog) ...[
               const SizedBox(height: 10),
-              Row(
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
                 children: [
                   Text(
                     'Выбрано: ${notifier.selected.length}',
@@ -384,6 +386,8 @@ class _DirectorListScreenState extends State<DirectorListScreen> {
       leading: CircleAvatar(child: Text(director.name.substring(0, 1))),
       title: Text(
         director.name,
+        maxLines: 2,
+        overflow: TextOverflow.ellipsis,
         style: const TextStyle(fontWeight: FontWeight.w700),
       ),
       subtitle: Text(

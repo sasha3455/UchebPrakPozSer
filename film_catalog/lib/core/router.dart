@@ -19,7 +19,18 @@ GoRouter createRouter(AuthNotifier auth) => GoRouter(
   refreshListenable: auth,
   initialLocation: '/',
   redirect: (context, state) {
-    if (!useApi) return null;
+    if (!useApi) {
+      return const {
+            '/login',
+            '/register',
+            '/users',
+            '/stats',
+            '/loans',
+            '/my-loans',
+          }.contains(state.uri.path)
+          ? '/'
+          : null;
+    }
     final path = state.uri.path;
     final isPublic = path == '/login' || path == '/register';
     if (!auth.isAuthenticated && !isPublic) {

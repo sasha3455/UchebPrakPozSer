@@ -148,6 +148,7 @@ class AppScaffold extends StatelessWidget {
       body: Row(
         children: [
           NavigationRail(
+            scrollable: true,
             selectedIndex: _selectedIndex(destinations),
             onDestinationSelected: (index) =>
                 _navigate(context, destinations[index].path),
@@ -184,7 +185,14 @@ class AppScaffold extends StatelessWidget {
             ],
           ),
           const VerticalDivider(width: 1),
-          Expanded(child: child),
+          Expanded(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1440),
+                child: child,
+              ),
+            ),
+          ),
         ],
       ),
     );

@@ -43,55 +43,56 @@ class EntityTable<T> extends StatelessWidget {
     final sortIndex = columns.indexWhere(
       (column) => column.sortField == sortField,
     );
-    return SingleChildScrollView(
-      scrollDirection: Axis.vertical,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: MediaQuery.sizeOf(context).width - 40,
-          ),
-          child: DataTable(
-            showCheckboxColumn: onToggleSelect != null,
-            sortColumnIndex: sortIndex >= 0 ? sortIndex : null,
-            sortAscending: sortAscending,
-            headingRowColor: WidgetStatePropertyAll(
-              Theme.of(context).colorScheme.surfaceContainerHighest,
-            ),
-            columns: [
-              for (final column in columns)
-                DataColumn(
-                  numeric: column.numeric,
-                  label: Text(
-                    column.label,
-                    style: const TextStyle(fontWeight: FontWeight.w700),
+    return LayoutBuilder(
+      builder: (context, constraints) => SingleChildScrollView(
+        scrollDirection: Axis.vertical,
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minWidth: constraints.maxWidth),
+            child: DataTable(
+              showCheckboxColumn: onToggleSelect != null,
+              sortColumnIndex: sortIndex >= 0 ? sortIndex : null,
+              sortAscending: sortAscending,
+              headingRowColor: WidgetStatePropertyAll(
+                Theme.of(context).colorScheme.surfaceContainerHighest,
+              ),
+              columns: [
+                for (final column in columns)
+                  DataColumn(
+                    numeric: column.numeric,
+                    label: Text(
+                      column.label,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    onSort: column.sortField == null || onSort == null
+                        ? null
+                        : (_, ascending) => onSort!(column.sortField!),
                   ),
-                  onSort: column.sortField == null || onSort == null
-                      ? null
-                      : (_, ascending) => onSort!(column.sortField!),
-                ),
-              if (actions != null) const DataColumn(label: Text('Действия')),
-            ],
-            rows: [
-              for (final item in items)
-                DataRow(
-                  key: ValueKey(idOf(item)),
-                  selected: selected.contains(idOf(item)),
-                  onSelectChanged: onToggleSelect == null
-                      ? null
-                      : (_) => onToggleSelect!(idOf(item)),
-                  cells: [
-                    for (final column in columns) DataCell(column.build(item)),
-                    if (actions != null)
-                      DataCell(
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: actions!(item),
+                if (actions != null) const DataColumn(label: Text('Действия')),
+              ],
+              rows: [
+                for (final item in items)
+                  DataRow(
+                    key: ValueKey(idOf(item)),
+                    selected: selected.contains(idOf(item)),
+                    onSelectChanged: onToggleSelect == null
+                        ? null
+                        : (_) => onToggleSelect!(idOf(item)),
+                    cells: [
+                      for (final column in columns)
+                        DataCell(column.build(item)),
+                      if (actions != null)
+                        DataCell(
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: actions!(item),
+                          ),
                         ),
-                      ),
-                  ],
-                ),
-            ],
+                    ],
+                  ),
+              ],
+            ),
           ),
         ),
       ),

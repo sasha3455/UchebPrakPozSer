@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/api_exceptions.dart';
+import '../core/config.dart';
 import '../models/app_user.dart';
 import '../repositories/auth_api.dart';
 
@@ -41,9 +42,10 @@ class AuthNotifier extends ChangeNotifier {
     return _user?.role ?? Role.reader;
   }
 
-  bool get canManageCatalog => isAuthenticated && displayRole.canManageCatalog;
+  bool get canManageCatalog =>
+      !useApi || (isAuthenticated && displayRole.canManageCatalog);
   bool get canManageUsers => isAuthenticated && displayRole.canManageUsers;
-  bool get canPurge => isAuthenticated && displayRole.canPurge;
+  bool get canPurge => !useApi || (isAuthenticated && displayRole.canPurge);
 
   Future<void> restore() async {
     _access = _prefs.getString(_accessKey);

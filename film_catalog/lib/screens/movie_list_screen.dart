@@ -357,7 +357,9 @@ class _MovieListScreenState extends State<MovieListScreen> {
           if (notifier.hasSelection &&
               context.watch<AuthNotifier>().canManageCatalog) ...[
             const SizedBox(height: 10),
-            Row(
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
               children: [
                 Text(
                   'Выбрано: ${notifier.selected.length}',
@@ -476,6 +478,8 @@ class _MovieListScreenState extends State<MovieListScreen> {
               Expanded(
                 child: Text(
                   movie.title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
