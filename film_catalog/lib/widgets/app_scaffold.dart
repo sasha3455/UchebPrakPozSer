@@ -106,11 +106,12 @@ class AppScaffold extends StatelessWidget {
         appBar: AppBar(
           title: Text(auth.user?.name ?? 'Каталог'),
           actions: [
-            IconButton(
-              onPressed: () => auth.logout(),
-              icon: const Icon(Icons.logout),
-              tooltip: 'Выйти',
-            ),
+            if (auth.isAuthenticated)
+              IconButton(
+                onPressed: () => auth.logout(),
+                icon: const Icon(Icons.logout),
+                tooltip: 'Выйти',
+              ),
           ],
         ),
         drawer: Drawer(
@@ -167,11 +168,12 @@ class AppScaffold extends StatelessWidget {
                   ),
                   Text(auth.user?.name ?? ''),
                   Text(auth.user?.role.label ?? ''),
-                  IconButton(
-                    onPressed: () => auth.logout(),
-                    icon: const Icon(Icons.logout),
-                    tooltip: 'Выйти',
-                  ),
+                  if (auth.isAuthenticated)
+                    IconButton(
+                      onPressed: () => auth.logout(),
+                      icon: const Icon(Icons.logout),
+                      tooltip: 'Выйти',
+                    ),
                 ],
               ),
             ),
