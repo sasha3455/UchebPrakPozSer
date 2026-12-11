@@ -257,11 +257,15 @@ class _CatalogPageState extends State<_CatalogPage> {
     final search = widget.uri.queryParameters['search']?.trim();
     final movie = widget.table == CatalogTable.movies;
     final query = widget.uri.queryParameters;
+    final director = widget.table == CatalogTable.directors;
+    final film = int.tryParse(query['film'] ?? '');
     return widget.session.repository.list(
       widget.table,
       page: _page,
       select: movie
           ? '*,movie_directors(director_id),movie_genres(genre_id)'
+          : director && film != null
+          ? '*,movie_directors!inner(movie_id)'
           : '*',
       order: '$_sortColumn.${query['sort'] == 'desc' ? 'desc' : 'asc'}',
       filters: {
@@ -275,6 +279,11 @@ class _CatalogPageState extends State<_CatalogPage> {
           'studio_id': 'eq.${query['studio']}',
         if (movie && double.tryParse(query['rating'] ?? '') != null)
           'rating': 'gte.${query['rating']}',
+        if (director && (query['country']?.trim().isNotEmpty ?? false))
+          'country': 'ilike.*${query['country']!.trim().replaceAll('*', '')}*',
+        if (director && int.tryParse(query['birthYear'] ?? '') != null)
+          'birth_year': 'eq.${query['birthYear']}',
+        if (director && film != null) 'movie_directors.movie_id': 'eq.$film',
         if (const {
           CatalogTable.movies,
           CatalogTable.directors,
@@ -345,7 +354,10 @@ class _CatalogPageState extends State<_CatalogPage> {
   Future<void> _editFilters() async {
     final values = await showDialog<Map<String, String>>(
       context: context,
-      builder: (_) => _MovieFilters(widget.uri.queryParameters),
+      builder: (_) => _CatalogFilters(
+        widget.uri.queryParameters,
+        directors: widget.table == CatalogTable.directors,
+      ),
     );
     if (mounted && values != null) _go({...values, 'page': '1'});
   }
@@ -430,7 +442,8 @@ class _CatalogPageState extends State<_CatalogPage> {
             onPressed: _archiveSelected,
             icon: const Icon(Icons.inventory_2_outlined),
           ),
-        if (widget.table == CatalogTable.movies)
+        if (widget.table == CatalogTable.movies ||
+            widget.table == CatalogTable.directors)
           IconButton(
             tooltip: 'Фильтры',
             onPressed: _editFilters,
@@ -1139,19 +1152,26 @@ class _RecordFormState extends State<_RecordForm> {
   );
 }
 
-class _MovieFilters extends StatefulWidget {
-  const _MovieFilters(this.initial);
+class _CatalogFilters extends StatefulWidget {
+  const _CatalogFilters(this.initial, {required this.directors});
+  final bool directors;
   final Map<String, String> initial;
   @override
-  State<_MovieFilters> createState() => _MovieFiltersState();
+  State<_CatalogFilters> createState() => _CatalogFiltersState();
 }
 
-class _MovieFiltersState extends State<_MovieFilters> {
-  static const _labels = {
-    'year': 'Год выпуска',
-    'studio': 'Номер студии',
-    'rating': 'Минимальный рейтинг',
-  };
+class _CatalogFiltersState extends State<_CatalogFilters> {
+  Map<String, String> get _labels => widget.directors
+      ? const {
+          'country': 'Страна',
+          'birthYear': 'Год рождения',
+          'film': 'Номер фильма',
+        }
+      : const {
+          'year': 'Год выпуска',
+          'studio': 'Номер студии',
+          'rating': 'Минимальный рейтинг',
+        };
   late final _controllers = {
     for (final key in _labels.keys)
       key: TextEditingController(text: widget.initial[key]),
@@ -1177,9 +1197,9 @@ class _MovieFiltersState extends State<_MovieFilters> {
             for (final entry in _labels.entries)
               TextField(
                 controller: _controllers[entry.key],
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
+                keyboardType: entry.key == 'country'
+                    ? TextInputType.text
+                    : const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(labelText: entry.value),
               ),
           ],
