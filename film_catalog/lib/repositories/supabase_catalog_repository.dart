@@ -56,6 +56,25 @@ class SupabaseCatalogRepository {
     return PageResult(items: items, page: page, size: size, total: total);
   }
 
+  Future<void> saveScreening(int? id, CatalogRow fields) async {
+    try {
+      await _dio.post<dynamic>(
+        '/rest/v1/rpc/save_catalog_screening',
+        data: {'screening_id': id, 'fields': fields},
+      );
+    } on DioException catch (error) {
+      final body = error.response?.data;
+      if (body is! Map || body['code'] != 'PGRST202') {
+        throw mapDioError(error);
+      }
+      if (id == null) {
+        await create(CatalogTable.screenings, fields);
+      } else {
+        await update(CatalogTable.screenings, {'id': id}, fields);
+      }
+    }
+  }
+
   Future<void> saveMovie({
     required int? id,
     required CatalogRow fields,

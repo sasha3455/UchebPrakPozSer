@@ -709,14 +709,7 @@ class _ScreeningFormState extends State<_ScreeningForm> {
         ).toUtc().toIso8601String(),
         'ends_at': DateTime.parse(_end.text.trim()).toUtc().toIso8601String(),
       };
-      final row = widget.row;
-      if (row == null) {
-        await widget.repository.create(CatalogTable.screenings, values);
-      } else {
-        await widget.repository.update(CatalogTable.screenings, {
-          'id': row['id'] as int,
-        }, values);
-      }
+      await widget.repository.saveScreening(widget.row?['id'] as int?, values);
       if (mounted) Navigator.pop(context, true);
     } catch (error) {
       if (mounted) setState(() => _error = '$error');
