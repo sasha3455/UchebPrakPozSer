@@ -27,7 +27,7 @@ Deno.serve(async (request) => {
     if (!identity.ok) return reply(401, { message: "Войдите в систему." });
     const actor = await identity.json();
     const res = await fetch(`${url}/rest/v1/members?id=eq.${actor.id}&select=role`, {
-      headers: staffHeaders,
+      headers: { apikey: serviceKey, authorization },
     });
     if (!res.ok) return reply(500, { message: "Не удалось проверить роль." });
     const [member] = await res.json();

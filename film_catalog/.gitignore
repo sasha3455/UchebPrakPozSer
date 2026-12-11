@@ -47,3 +47,5 @@ api/movies.json
 api/references.json
 api/auth.json
 api/auth-secret
+
+/supabase/.temp/
