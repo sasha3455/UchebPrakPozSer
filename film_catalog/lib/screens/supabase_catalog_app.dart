@@ -246,6 +246,35 @@ class _CatalogPage extends StatefulWidget {
 }
 
 class _CatalogPageState extends State<_CatalogPage> {
+  bool get _screenings => widget.table == CatalogTable.screenings;
+
+  DateTime? get _selectedDay {
+    final raw = widget.uri.queryParameters['day'];
+    final date = DateTime.tryParse(raw ?? '');
+    return date != null && date.year >= 1900 && date.year <= 2200
+        ? DateUtils.dateOnly(date)
+        : null;
+  }
+
+  String _screeningTime(Object? value) {
+    final date = DateTime.tryParse('$value')?.toLocal();
+    if (date == null) return '—';
+    final locale = MaterialLocalizations.of(context);
+    return '${locale.formatCompactDate(date)} ${locale.formatTimeOfDay(TimeOfDay.fromDateTime(date), alwaysUse24HourFormat: true)}';
+  }
+
+  Future<void> _pickDay() async {
+    final day = await showDatePicker(
+      context: context,
+      initialDate: _selectedDay ?? DateTime.now(),
+      firstDate: DateTime(1900),
+      lastDate: DateTime(2200, 12, 31),
+      helpText: 'Календарь сеансов',
+    );
+    if (!mounted || day == null) return;
+    _go({'day': day.toIso8601String().split('T').first, 'page': '1'});
+  }
+
   late Future<PageResult<CatalogRow>> _data = _load();
   late final _search = TextEditingController(
     text: widget.uri.queryParameters['search'],
@@ -270,6 +299,7 @@ class _CatalogPageState extends State<_CatalogPage> {
     final query = widget.uri.queryParameters;
     final director = widget.table == CatalogTable.directors;
     final film = int.tryParse(query['film'] ?? '');
+    final day = _screenings ? _selectedDay : null;
     return widget.session.repository.list(
       widget.table,
       page: _page,
@@ -277,9 +307,16 @@ class _CatalogPageState extends State<_CatalogPage> {
           ? '*,movie_directors(director_id),movie_genres(genre_id)'
           : director && film != null
           ? '*,movie_directors!inner(movie_id)'
+          : _screenings
+          ? '*,movies(title),halls(name)'
           : '*',
       order: '$_sortColumn.${query['sort'] == 'desc' ? 'desc' : 'asc'}',
       filters: {
+        if (day != null) ...{
+          'starts_at':
+              'lt.${DateTime(day.year, day.month, day.day + 1).toUtc().toIso8601String()}',
+          'ends_at': 'gt.${day.toUtc().toIso8601String()}',
+        },
         if (search != null &&
             search.isNotEmpty &&
             ['name', 'title'].contains(_sortColumn))
@@ -535,6 +572,29 @@ class _CatalogPageState extends State<_CatalogPage> {
               }),
               child: const Text('Сменить порядок сортировки'),
             ),
+            if (_screenings)
+              Wrap(
+                alignment: WrapAlignment.center,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  OutlinedButton.icon(
+                    onPressed: _pickDay,
+                    icon: const Icon(Icons.calendar_month),
+                    label: Text(
+                      _selectedDay == null
+                          ? 'Календарь'
+                          : MaterialLocalizations.of(
+                              context,
+                            ).formatCompactDate(_selectedDay!),
+                    ),
+                  ),
+                  if (_selectedDay != null)
+                    TextButton(
+                      onPressed: () => _go({'day': '', 'page': '1'}),
+                      child: const Text('Все сеансы'),
+                    ),
+                ],
+              ),
             Expanded(
               child: FutureBuilder(
                 future: _data,
@@ -635,17 +695,23 @@ class _CatalogPageState extends State<_CatalogPage> {
                                       )
                                     : null,
                                 title: Text(
-                                  '${row[_sortColumn] ?? row['id'] ?? ''}',
+                                  _screenings
+                                      ? ((row['movies'] as Map?)?['title']
+                                                ?.toString() ??
+                                            'Фильм №${row['movie_id']}')
+                                      : '${row[_sortColumn] ?? row['id'] ?? ''}',
                                 ),
                                 subtitle: Text(
-                                  row.entries
-                                      .where(
-                                        (e) =>
-                                            e.key != _sortColumn &&
-                                            e.value != null,
-                                      )
-                                      .map((e) => '${e.key}: ${e.value}')
-                                      .join(' · '),
+                                  _screenings
+                                      ? "${(row['halls'] as Map?)?['name'] ?? 'Зал №${row['hall_id']}'} · ${_screeningTime(row['starts_at'])} – ${_screeningTime(row['ends_at'])}"
+                                      : row.entries
+                                            .where(
+                                              (e) =>
+                                                  e.key != _sortColumn &&
+                                                  e.value != null,
+                                            )
+                                            .map((e) => '${e.key}: ${e.value}')
+                                            .join(' · '),
                                 ),
                               ),
                             );
