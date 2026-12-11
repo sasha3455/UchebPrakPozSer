@@ -62,6 +62,29 @@ ApiException mapHttpError(int status, dynamic body) {
     );
   }
 
+  if (body is Map && body['code'] == '23514') {
+    final message = body['message'] as String? ?? '';
+    const fields = {
+      'title': 'Название не соответствует ограничениям.',
+      'description': 'Проверьте длину описания.',
+      'birth_year': 'Укажите допустимый год рождения.',
+      'year': 'Укажите допустимый год.',
+      'duration_minutes': 'Укажите допустимую длительность.',
+      'rating': 'Рейтинг должен быть от 0 до 10.',
+      'capacity': 'Укажите допустимую вместимость.',
+      'country': 'Проверьте длину названия страны.',
+      'biography': 'Сократите текст профиля.',
+      'note': 'Сократите заметку.',
+      'name': 'Проверьте длину имени или названия.',
+    };
+    for (final entry in fields.entries) {
+      if (message.contains('_${entry.key}_check')) {
+        return ValidationException('Проверьте поле формы.', {
+          entry.key: entry.value,
+        });
+      }
+    }
+  }
   final message = body is Map && body['message'] is String
       ? body['message'] as String
       : null;

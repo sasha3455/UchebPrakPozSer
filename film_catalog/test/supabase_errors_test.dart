@@ -24,4 +24,15 @@ void main() {
     expect(error, isA<ValidationException>());
     expect((error as ValidationException).errors, isEmpty);
   });
+  test('a database range constraint identifies the invalid form field', () {
+    final error =
+        mapHttpError(400, {
+              'code': '23514',
+              'message':
+                  'violates check constraint "directors_birth_year_check"',
+            })
+            as ValidationException;
+
+    expect(error.errors.keys, ['birth_year']);
+  });
 }
