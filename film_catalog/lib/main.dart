@@ -24,7 +24,7 @@ import 'state/reference_data_notifier.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  usePathUrlStrategy();
+  if (!const bool.fromEnvironment('HASH_URLS')) usePathUrlStrategy();
   final prefs = await SharedPreferences.getInstance();
   const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
   const supabaseKey = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');

@@ -65,6 +65,12 @@ class SupabaseSession extends ChangeNotifier {
     if (_refresh != null) await refresh();
   }
 
+  Future<void> manageAccount(CatalogRow payload) async {
+    await guard(
+      () => _client.post('/functions/v1/catalog-users', data: payload),
+    );
+  }
+
   Future<void> register(String email, String password, String name) async {
     await guard(
       () => _auth.post(

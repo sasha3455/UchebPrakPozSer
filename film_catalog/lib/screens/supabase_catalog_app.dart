@@ -368,6 +368,7 @@ class _CatalogPageState extends State<_CatalogPage> {
   Future<void> _remove(CatalogRow row, {bool permanent = false}) async {
     try {
       if (permanent ||
+          widget.table == CatalogTable.members ||
           widget.table == CatalogTable.watchlist ||
           widget.table == CatalogTable.profiles) {
         final confirmed = await showDialog<bool>(
@@ -387,7 +388,14 @@ class _CatalogPageState extends State<_CatalogPage> {
           ),
         );
         if (confirmed != true) return;
-        await widget.session.repository.delete(widget.table, _keyFor(row));
+        if (widget.table == CatalogTable.members) {
+          await widget.session.manageAccount({
+            'action': 'delete',
+            'id': row['id'],
+          });
+        } else {
+          await widget.session.repository.delete(widget.table, _keyFor(row));
+        }
       } else {
         await widget.session.repository.update(widget.table, _keyFor(row), {
           'deleted_at': row['deleted_at'] == null
@@ -455,7 +463,7 @@ class _CatalogPageState extends State<_CatalogPage> {
         ),
       ],
     ),
-    floatingActionButton: _editable && widget.table != CatalogTable.members
+    floatingActionButton: _editable
         ? FloatingActionButton(
             tooltip: 'Добавить запись',
             onPressed: () => _openForm(),
@@ -578,7 +586,9 @@ class _CatalogPageState extends State<_CatalogPage> {
                                             child: Text('Изменить'),
                                           ),
                                           if (widget.table !=
-                                              CatalogTable.members)
+                                                  CatalogTable.members ||
+                                              row['id'] !=
+                                                  widget.session.memberId)
                                             PopupMenuItem(
                                               value: 'remove',
                                               child: Text(
@@ -892,7 +902,11 @@ class _RecordFormState extends State<_RecordForm> {
     ],
     CatalogTable.members => [
       _text('name', 'Имя', 2, 120),
-      _text('role', 'Роль', 3, 20),
+      if (widget.row == null) ...[
+        _text('email', 'Электронная почта', 3, 254),
+        _text('password', 'Временный пароль', 8, 128),
+      ] else
+        _text('role', 'Роль', 3, 20),
     ],
     CatalogTable.screenings => [],
   };
@@ -1037,7 +1051,9 @@ class _RecordFormState extends State<_RecordForm> {
     };
     try {
       final key = widget.keyValues;
-      if (widget.table == CatalogTable.movies) {
+      if (widget.table == CatalogTable.members && key == null) {
+        await widget.session.manageAccount({'action': 'create', ...values});
+      } else if (widget.table == CatalogTable.movies) {
         await widget.session.repository.saveMovie(
           id: key?['id'] as int?,
           fields: values,
@@ -1093,6 +1109,7 @@ class _RecordFormState extends State<_RecordForm> {
                 else
                   TextFormField(
                     controller: _controllers[field.key],
+                    obscureText: field.key == 'password',
                     decoration: InputDecoration(labelText: field.label),
                     keyboardType: field.numeric
                         ? TextInputType.number

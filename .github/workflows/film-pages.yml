@@ -37,14 +37,14 @@ jobs:
           base="/${GITHUB_REPOSITORY#*/}/"
           if [[ -n "$SUPABASE_URL" || -n "$SUPABASE_PUBLISHABLE_KEY" ]]; then
             [[ "$SUPABASE_URL" == https://* && -n "$SUPABASE_PUBLISHABLE_KEY" ]] || exit 1
-            flutter build web --release --base-href "$base" \
+            flutter build web --release --base-href "$base" --dart-define=HASH_URLS=true \
               --dart-define="SUPABASE_URL=$SUPABASE_URL" \
               --dart-define="SUPABASE_PUBLISHABLE_KEY=$SUPABASE_PUBLISHABLE_KEY"
           elif [[ -n "$API_BASE_URL" ]]; then
             [[ "$API_BASE_URL" == https://* ]] || exit 1
-            flutter build web --release --base-href "$base" --dart-define=USE_API=true --dart-define="API_BASE_URL=$API_BASE_URL"
+            flutter build web --release --base-href "$base" --dart-define=HASH_URLS=true --dart-define=USE_API=true --dart-define="API_BASE_URL=$API_BASE_URL"
           else
-            flutter build web --release --base-href "$base"
+            flutter build web --release --base-href "$base" --dart-define=HASH_URLS=true
           fi
           cp build/web/index.html build/web/404.html
       - uses: actions/upload-pages-artifact@v3
