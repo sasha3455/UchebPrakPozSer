@@ -85,9 +85,39 @@ ApiException mapHttpError(int status, dynamic body) {
       }
     }
   }
-  final message = body is Map && body['message'] is String
-      ? body['message'] as String
-      : null;
+  if (body is Map && body['error_code'] is String) {
+    final authError = switch (body['error_code']) {
+      'email_address_invalid' => const ValidationException(
+        'Проверьте адрес электронной почты.',
+        {'email': 'Укажите действительный адрес электронной почты.'},
+      ),
+      'email_exists' || 'user_already_exists' => const ValidationException(
+        'Такой аккаунт уже зарегистрирован.',
+        {'email': 'Этот адрес уже используется.'},
+      ),
+      'weak_password' => const ValidationException(
+        'Пароль не соответствует требованиям.',
+        {'password': 'Выберите более надёжный пароль.'},
+      ),
+      'email_address_not_authorized' => const ServerException(
+        'Supabase не разрешает отправить письмо на этот адрес. Проверьте настройки SMTP проекта.',
+      ),
+      'over_email_send_rate_limit' => const ServerException(
+        'Лимит отправки писем исчерпан. Попробуйте позже.',
+      ),
+      'signup_disabled' => const ForbiddenException('Регистрация отключена.'),
+      'email_not_confirmed' => const UnauthorizedException(
+        'Подтвердите адрес электронной почты и попробуйте войти снова.',
+      ),
+      'invalid_credentials' => const UnauthorizedException(
+        'Неверный адрес электронной почты или пароль.',
+      ),
+      _ => null,
+    };
+    if (authError != null) return authError;
+  }
+  final rawMessage = body is Map ? body['message'] ?? body['msg'] : null;
+  final message = rawMessage is String ? rawMessage : null;
   return switch (status) {
     401 => UnauthorizedException(message ?? 'Требуется вход в систему.'),
     403 => ForbiddenException(message ?? 'Недостаточно прав для действия.'),

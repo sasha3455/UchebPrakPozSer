@@ -124,8 +124,10 @@ class _LoginState extends State<_Login> {
   bool _register = false;
   bool _busy = false;
   String? _message;
+  Map<String, String> _authErrors = {};
 
   Future<void> _submit() async {
+    _authErrors = {};
     if (!_form.currentState!.validate()) return;
     setState(() {
       _busy = true;
@@ -148,6 +150,13 @@ class _LoginState extends State<_Login> {
       } else {
         await widget.session.login(_email.text.trim(), _password.text);
       }
+    } on ValidationException catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _authErrors = error.errors;
+        _message = error.errors.isEmpty ? error.message : null;
+      });
+      _form.currentState!.validate();
     } catch (error) {
       if (mounted) setState(() => _message = '$error');
     } finally {
@@ -188,16 +197,18 @@ class _LoginState extends State<_Login> {
                   labelText: 'Электронная почта',
                 ),
                 validator: (v) =>
-                    RegExp(r'^\S+@\S+\.\S+$').hasMatch(v?.trim() ?? '')
-                    ? null
-                    : 'Введите корректный адрес',
+                    _authErrors['email'] ??
+                    (RegExp(r'^\S+@\S+\.\S+$').hasMatch(v?.trim() ?? '')
+                        ? null
+                        : 'Введите корректный адрес'),
               ),
               TextFormField(
                 controller: _password,
                 obscureText: true,
                 decoration: const InputDecoration(labelText: 'Пароль'),
                 validator: (v) =>
-                    (v?.length ?? 0) < 8 ? 'Минимум 8 символов' : null,
+                    _authErrors['password'] ??
+                    ((v?.length ?? 0) < 8 ? 'Минимум 8 символов' : null),
               ),
               const SizedBox(height: 16),
               if (_message != null) Text(_message!),
