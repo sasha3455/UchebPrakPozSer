@@ -46,6 +46,15 @@ jobs:
           else
             flutter build web --release --base-href "$base" --dart-define=HASH_URLS=true
           fi
+          python3 - <<'PYTHON'
+          import os
+          from pathlib import Path
+          revision = os.environ["GITHUB_SHA"][:12]
+          for name, asset in (("index.html", "flutter_bootstrap.js"), ("flutter_bootstrap.js", "main.dart.js")):
+              path = Path("build/web") / name
+              text = path.read_text()
+              path.write_text(text.replace(f'"{asset}"', f'"{asset}?v={revision}"'))
+          PYTHON
           cp build/web/index.html build/web/404.html
       - uses: actions/upload-pages-artifact@v3
         with:
