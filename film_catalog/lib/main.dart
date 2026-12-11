@@ -1,3 +1,5 @@
+import 'screens/supabase_catalog_app.dart';
+import 'state/supabase_session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:provider/provider.dart';
@@ -24,6 +26,19 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   usePathUrlStrategy();
   final prefs = await SharedPreferences.getInstance();
+  const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+  const supabaseKey = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+  if (supabaseUrl.isNotEmpty && supabaseKey.isNotEmpty) {
+    final session = SupabaseSession(supabaseUrl, supabaseKey, prefs);
+    try {
+      await session.restore();
+    } catch (error) {
+      debugPrint('Не удалось восстановить сессию: $error');
+    }
+    runApp(SupabaseCatalogApp(session));
+    return;
+  }
+
   final auth = AuthNotifier(prefs, AuthApi(apiBaseUrl));
   if (useApi) await auth.restore();
   final dio = buildDio(auth: useApi ? auth : null);

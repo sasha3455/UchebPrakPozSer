@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dio/dio.dart';
 
 sealed class ApiException implements Exception {
@@ -38,7 +40,28 @@ class ServerException extends ApiException {
   const ServerException([super.message = 'Ошибка сервера. Попробуйте позже.']);
 }
 
+Map<String, String> _fieldErrors(dynamic body) {
+  if (body is! Map) return const {};
+  Object? errors = body['errors'];
+  if (errors == null && body['details'] is String) {
+    try {
+      errors = jsonDecode(body['details'] as String);
+    } on FormatException {
+      return const {};
+    }
+  }
+  return errors is Map
+      ? errors.map((key, value) => MapEntry('$key', '$value'))
+      : const {};
+}
+
 ApiException mapHttpError(int status, dynamic body) {
+  if (body is Map && body['code'] == '23P01') {
+    return const ConflictException(
+      'В этом зале уже запланирован сеанс на указанное время.',
+    );
+  }
+
   final message = body is Map && body['message'] is String
       ? body['message'] as String
       : null;
@@ -51,11 +74,7 @@ ApiException mapHttpError(int status, dynamic body) {
     ),
     422 => ValidationException(
       message ?? 'Ошибка валидации',
-      body is Map && body['errors'] is Map
-          ? (body['errors'] as Map).map(
-              (key, value) => MapEntry('$key', '$value'),
-            )
-          : const {},
+      _fieldErrors(body),
     ),
     _ => ServerException(message ?? 'Неизвестная ошибка (код $status).'),
   };

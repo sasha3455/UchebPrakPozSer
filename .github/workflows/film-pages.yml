@@ -31,9 +31,16 @@ jobs:
       - name: Build catalog
         env:
           API_BASE_URL: ${{ vars.FILM_API_BASE_URL }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL || 'https://zlvbbphhmmrmtlreyjqx.supabase.co' }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_1d_3xK1RXq2YngVB2G26gg_fZAuMEAv' }}
         run: |
           base="/${GITHUB_REPOSITORY#*/}/"
-          if [[ -n "$API_BASE_URL" ]]; then
+          if [[ -n "$SUPABASE_URL" || -n "$SUPABASE_PUBLISHABLE_KEY" ]]; then
+            [[ "$SUPABASE_URL" == https://* && -n "$SUPABASE_PUBLISHABLE_KEY" ]] || exit 1
+            flutter build web --release --base-href "$base" \
+              --dart-define="SUPABASE_URL=$SUPABASE_URL" \
+              --dart-define="SUPABASE_PUBLISHABLE_KEY=$SUPABASE_PUBLISHABLE_KEY"
+          elif [[ -n "$API_BASE_URL" ]]; then
             [[ "$API_BASE_URL" == https://* ]] || exit 1
             flutter build web --release --base-href "$base" --dart-define=USE_API=true --dart-define="API_BASE_URL=$API_BASE_URL"
           else
